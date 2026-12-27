@@ -1,0 +1,78 @@
+{
+  "subcarrier_10_empty_mean": 0.9081,
+  "subcarrier_10_empty_std": 0.0376,
+  "subcarrier_10_motion_mean": 0.9163,
+  "subcarrier_10_motion_std": 0.2831,
+  "subcarrier_10_obf_mean": 1.0061,
+  "subcarrier_10_obf_std": 0.4002,
+  "clean_test_accuracy_pct": 100.0,
+  "clean_confusion_matrix": {
+    "TP": 86,
+    "TN": 94,
+    "FP": 0,
+    "FN": 0
+  },
+  "obf_demo_sigma": 0.3,
+  "adaptive_attacker_accuracy_sigma_030_pct": 100.0,
+  "sweep": [
+    {
+      "sigma": 0.0,
+      "accuracy": 100.0,
+      "motion_recall": 100.0,
+      "empty_tnr": 100.0
+    },
+    {
+      "sigma": 0.05,
+      "accuracy": 100.0,
+      "motion_recall": 100.0,
+      "empty_tnr": 100.0
+    },
+    {
+      "sigma": 0.1,
+      "accuracy": 100.0,
+      "motion_recall": 100.0,
+      "empty_tnr": 100.0
+    },
+    {
+      "sigma": 0.15,
+      "accuracy": 50.0,
+      "motion_recall": 100.0,
+      "empty_tnr": 0.0
+    },
+    {
+      "sigma": 0.2,
+      "accuracy": 50.0,
+      "motion_recall": 100.0,
+      "empty_tnr": 0.0
+    },
+    {
+      "sigma": 0.3,
+      "accuracy": 50.0,
+      "motion_recall": 100.0,
+      "empty_tnr": 0.0
+    },
+    {
+      "sigma": 0.45,
+      "accuracy": 50.0,
+      "motion_recall": 100.0,
+      "empty_tnr": 0.0
+    },
+    {
+      "sigma": 0.6,
+      "accuracy": 50.0,
+      "motion_recall": 100.0,
+      "empty_tnr": 0.0
+    },
+    {
+      "sigma": 0.8,
+      "accuracy": 50.0,
+      "motion_recall": 100.0,
+      "empty_tnr": 0.0
+    }
+  ],
+  "train_samples": 420,
+  "test_samples": 180,
+  "num_subcarriers": 30,
+  "duration_sec": 10.0,
+  "sample_rate_hz": 20.0
+}
