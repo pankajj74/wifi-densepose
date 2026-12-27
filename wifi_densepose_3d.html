@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WiFi-DensePose 3D Conceptual Simulator — Pankaj Ahirwar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #070b14; color: #e6eefc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  }
+  #canvas-container { width: 100%; height: 100%; position: fixed; inset: 0; }
+
+  .hud-left {
+    position: fixed; top: 18px; left: 20px; z-index: 10;
+    background: rgba(10, 18, 34, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.30);
+    border-radius: 12px; padding: 13px 16px;
+    backdrop-filter: blur(10px); max-width: 340px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  }
+  .hud-title {
+    font-size: 16px; font-weight: 700; letter-spacing: 0.2px;
+    color: #f0f7ff; margin-bottom: 4px;
+  }
+  .hud-sub {
+    font-size: 11.5px; color: #7dd3fc; font-weight: 600;
+    letter-spacing: 0.25px; margin-bottom: 6px;
+  }
+  .hud-meta {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 11px; color: #9db0cc;
+  }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+    background: rgba(56, 189, 248, 0.16); color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .badge.noise-on {
+    background: rgba(249, 115, 22, 0.22); color: #fed7aa;
+    border-color: rgba(251, 146, 60, 0.65);
+  }
+
+  .hud-right {
+    position: fixed; top: 18px; right: 20px; z-index: 10;
+    display: flex; flex-direction: column; gap: 9px; align-items: flex-end;
+  }
+  .control-card {
+    background: rgba(10, 18, 34, 0.76);
+    border: 1px solid rgba(56, 189, 248, 0.30);
+    border-radius: 12px; padding: 11px 13px;
+    backdrop-filter: blur(10px); min-width: 235px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  }
+  .control-label {
+    display: block; font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: 0.9px; color: #8da6c8; margin-bottom: 6px; font-weight: 600;
+  }
+  select {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    background: #0d1629; color: #f0f6ff; font-size: 13px; font-weight: 500;
+    outline: none; cursor: pointer;
+  }
+  select:hover, select:focus { border-color: #38bdf8; }
+
+  .toggle-btn {
+    width: 100%; padding: 9px 12px; border-radius: 8px; margin-top: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(20, 32, 56, 0.85); color: #dce8fa;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.18s ease;
+  }
+  .toggle-btn:hover { border-color: #38bdf8; background: rgba(28, 46, 80, 0.92); }
+  .toggle-btn.active {
+    border-color: #fb923c;
+    background: rgba(194, 65, 12, 0.38);
+    color: #ffedd5;
+    box-shadow: 0 0 18px rgba(249, 115, 22, 0.35);
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #64748b;
+  }
+  .toggle-btn.active .dot {
+    background: #fb923c; box-shadow: 0 0 8px #fb923c;
+  }
+
+  .legend {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;
+    font-size: 10px; color: #9ab0ce;
+  }
+  .leg-item { display: flex; align-items: center; gap: 4px; }
+  .leg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .hud-bottom {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 10; font-size: 11px; color: #8ea4c4;
+    background: rgba(8, 14, 28, 0.65);
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    padding: 6px 14px; border-radius: 999px;
+    backdrop-filter: blur(8px); white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div id="canvas-container"></div>
+
+<div class="hud-left">
+  <div class="hud-title">WiFi-DensePose 3D Visualizer</div>
+  <div class="hud-sub">Conceptual 3D Simulation — Hardware-Free Model</div>
+  <div class="hud-meta">
+    <span>Pose: <span id="pose-badge" class="badge">Walking</span></span>
+    <span id="noise-badge" class="badge" style="display:none;">Privacy Noise: ON</span>
+  </div>
+  <div class="legend">
+    <span class="leg-item"><span class="leg-dot" style="background:#f59e0b"></span>Head</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#38bdf8"></span>Torso</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#10b981"></span>Arms</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#a78bfa"></span>Legs</span>
+  </div>
+</div>
+
+<div class="hud-right">
+  <div class="control-card">
+    <label class="control-label" for="poseSelect">Select Human Pose</label>
+    <select id="poseSelect">
+      <option value="empty">Empty Room (Waves Only)</option>
+      <option value="standing">Standing</option>
+      <option value="walking" selected>Walking (Animated)</option>
+      <option value="falling">Falling (Fall Detection)</option>
+      <option value="sleeping">Sleeping / Breathing</option>
+    </select>
+    <button id="noiseBtn" class="toggle-btn" type="button">
+      <span class="dot"></span>
+      Privacy Noise Obfuscation
+    </button>
+  </div>
+</div>
+
+<div class="hud-bottom">
+  Drag to orbit • Scroll to zoom • Conceptual illustration by Pankaj Ahirwar (not live hardware data)
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  const container = document.getElementById("canvas-container");
+  const poseSelect = document.getElementById("poseSelect");
+  const noiseBtn = document.getElementById("noiseBtn");
+  const poseBadge = document.getElementById("pose-badge");
+  const noiseBadge = document.getElementById("noise-badge");
+
+  const POSE_LABELS = {
+    empty: "Empty Room",
+    standing: "Standing",
+    walking: "Walking",
+    falling: "Falling (Alert)",
+    sleeping: "Sleeping / Breathing"
+  };
+
+  let currentPose = "walking";
+  let noiseEnabled = false;
+
+  // Read URL params so screenshots/links can open directly to any state!
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("pose") && POSE_LABELS[params.get("pose")]) {
+    currentPose = params.get("pose");
+    poseSelect.value = currentPose;
+  }
+  if (params.get("noise") === "1" || params.get("noise") === "true") {
+    noiseEnabled = true;
+  }
+
+  // Scene, Camera, Renderer
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070b14);
+  scene.fog = new THREE.FogExp2(0x070b14, 0.042);
+
+  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 100);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  // Orbit Camera Controls (zero external dependency)
+  let orbitTheta = 0.0;
+  let orbitPhi = 1.18;
+  let orbitRadius = 11.2;
+  const target = new THREE.Vector3(0, 1.35, 0);
+  let dragging = false, lastX = 0, lastY = 0;
+
+  function updateCamera() {
+    const sinP = Math.sin(orbitPhi);
+    camera.position.set(
+      target.x + orbitRadius * sinP * Math.sin(orbitTheta),
+      target.y + orbitRadius * Math.cos(orbitPhi),
+      target.z + orbitRadius * sinP * Math.cos(orbitTheta)
+    );
+    camera.lookAt(target);
+  }
+  updateCamera();
+
+  renderer.domElement.addEventListener("pointerdown", (e) => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+  });
+  window.addEventListener("pointerup", () => { dragging = false; });
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    orbitTheta -= dx * 0.0065;
+    orbitPhi = Math.max(0.28, Math.min(1.48, orbitPhi - dy * 0.0065));
+    updateCamera();
+  });
+  renderer.domElement.addEventListener("wheel", (e) => {
+    orbitRadius = Math.max(5.5, Math.min(20, orbitRadius + e.deltaY * 0.007));
+    updateCamera();
+  }, { passive: true });
+
+  // Lighting
+  scene.add(new THREE.AmbientLight(0x88b4e6, 0.55));
+  const keyLight = new THREE.DirectionalLight(0xdff3ff, 0.9);
+  keyLight.position.set(6, 11, 7);
+  scene.add(keyLight);
+  const rimLight = new THREE.PointLight(0x38bdf8, 1.6, 18);
+  rimLight.position.set(-4.3, 2.2, 0);
+  scene.add(rimLight);
+  const rxLight = new THREE.PointLight(0x10b981, 1.2, 16);
+  rxLight.position.set(4.3, 2.2, 0);
+  scene.add(rxLight);
+
+  // Sci-Fi Lab Room Floor Grid + Wireframe Walls
+  const grid = new THREE.GridHelper(16, 24, 0x0ea5e9, 0x132844);
+  grid.position.y = 0;
+  scene.add(grid);
+
+  const floorPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(11.0, 7.2),
+    new THREE.MeshBasicMaterial({ color: 0x0a1628, transparent: true, opacity: 0.65, side: THREE.DoubleSide })
+  );
+  floorPlane.rotation.x = -Math.PI / 2;
+  floorPlane.position.y = -0.01;
+  scene.add(floorPlane);
+
+  const roomBox = new THREE.BoxGeometry(11.0, 4.4, 7.2);
+  const roomEdges = new THREE.EdgesGeometry(roomBox);
+  const roomWire = new THREE.LineSegments(
+    roomEdges,
+    new THREE.LineBasicMaterial({ color: 0x1e4f7a, transparent: true, opacity: 0.55 })
+  );
+  roomWire.position.y = 2.2;
+  scene.add(roomWire);
+
+  // Helper: floating text label sprite
+  function makeLabel(text, bgColor, borderColor, textColor) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512; canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = bgColor;
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(14, 18, 484, 92, 20) : ctx.rect(14, 18, 484, 92);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = textColor;
+    ctx.font = "bold 40px Segoe UI, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 256, 65);
+    const tex = new THREE.CanvasTexture(canvas);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+    const spr = new THREE.Sprite(mat);
+    spr.scale.set(2.5, 0.62, 1);
+    return spr;
+  }
+
+  // Router (Tx) & Receiver (Rx) Builder
+  function buildDevice(xPos, ledColor, labelText, borderHex) {
+    const g = new THREE.Group();
+    g.position.set(xPos, 0, 0);
+
+    // Stand pedestal
+    const stand = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.24, 1.35, 16),
+      new THREE.MeshStandardMaterial({ color: 0x1f2d44, metalness: 0.5, roughness: 0.4 })
+    );
+    stand.position.y = 0.675;
+    g.add(stand);
+
+    // Body
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(0.55, 0.22, 0.95),
+      new THREE.MeshStandardMaterial({ color: 0x263752, metalness: 0.6, roughness: 0.35 })
+    );
+    body.position.y = 1.46;
+    g.add(body);
+
+    // Antennas
+    [-0.32, 0, 0.32].forEach((zOff, idx) => {
+      const ant = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.026, 0.032, 0.72, 10),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.3 })
+      );
+      ant.position.set(0, 1.88, zOff);
+      ant.rotation.x = (idx - 1) * 0.12;
+      g.add(ant);
+      const tip = new THREE.Mesh(
+        new THREE.SphereGeometry(0.045, 10, 10),
+        new THREE.MeshBasicMaterial({ color: ledColor })
+      );
+      tip.position.set(0, 2.23, zOff + Math.sin((idx - 1) * 0.12) * 0.34);
+      g.add(tip);
+    });
+
+    // LED strip
+    const led = new THREE.Mesh(
+      new THREE.BoxGeometry(0.05, 0.04, 0.58),
+      new THREE.MeshBasicMaterial({ color: ledColor })
+    );
+    led.position.set(xPos < 0 ? 0.28 : -0.28, 1.48, 0);
+    g.add(led);
+
+    const lbl = makeLabel(labelText, "rgba(9,18,36,0.88)", borderHex, "#f0f7ff");
+    lbl.position.set(0, 2.75, 0);
+    g.add(lbl);
+
+    scene.add(g);
+    return g;
+  }
+
+  buildDevice(-4.3, 0x38bdf8, "Tx: WiFi Router", "#38bdf8");
+  buildDevice(4.3, 0x10b981, "Rx: Receiver", "#10b981");
+
+  // Faint direct LoS line between Tx and Rx
+  const losGeom = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-4.0, 1.65, 0),
+    new THREE.Vector3(4.0, 1.65, 0)
+  ]);
+  const losLine = new THREE.Line(
+    losGeom,
+    new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.22, gapSize: 0.18, transparent: true, opacity: 0.35 })
+  );
+  losLine.computeLineDistances();
+  scene.add(losLine);
+
+  // Expanding WiFi Spherical Ripple Waves from Tx
+  const txWaves = [];
+  for (let i = 0; i < 6; i++) {
+    const geom = new THREE.SphereGeometry(1, 28, 20, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.20, Math.PI * 0.60);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8, transparent: true, opacity: 0.24, wireframe: true, side: THREE.DoubleSide
+    });
+    const m = new THREE.Mesh(geom, mat);
+    m.position.set(-4.15, 1.65, 0);
+    m.rotation.y = Math.PI;
+    m.userData.phase = i / 6;
+    scene.add(m);
+    txWaves.push(m);
+  }
+
+  // Scattered bounce rings radiating off the human body toward Rx
+  const bounceRings = [];
+  for (let i = 0; i < 4; i++) {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.55, 0.025, 10, 40),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.42 })
+    );
+    ring.rotation.y = Math.PI / 2;
+    ring.position.set(0.2, 1.45, 0);
+    ring.userData.phase = i / 4;
+    scene.add(ring);
+    bounceRings.push(ring);
+  }
+
+  // Minimal Bed / Platform (shown only in Sleeping pose)
+  const bed = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 0.36, 1.15),
+    new THREE.MeshStandardMaterial({ color: 0x1e2e4a, transparent: true, opacity: 0.68, roughness: 0.7 })
+  );
+  bed.position.set(0, 0.18, 0);
+  bed.visible = false;
+  scene.add(bed);
+
+  // Fall Alert Ring on Floor (shown only in Falling pose)
+  const fallRing = new THREE.Mesh(
+    new THREE.RingGeometry(1.05, 1.28, 48),
+    new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+  );
+  fallRing.rotation.x = -Math.PI / 2;
+  fallRing.position.set(0, 0.03, 0);
+  fallRing.visible = false;
+  scene.add(fallRing);
+
+  // 3D Color-Coded DensePose Human Skeleton
+  const human = new THREE.Group();
+  scene.add(human);
+
+  const COLORS = {
+    head: 0xf59e0b,
+    torso: 0x38bdf8,
+    arms: 0x10b981,
+    hands: 0x84cc16,
+    legs: 0xa78bfa,
+    feet: 0xf472b6
+  };
+
+  function makeJoint(color, radius = 0.085) {
+    const m = new THREE.Mesh(
+      new THREE.SphereGeometry(radius, 18, 18),
+      new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35, roughness: 0.3 })
+    );
+    human.add(m);
+    return m;
+  }
+
+  function makeLimb(color, r = 0.055) {
+    const m = new THREE.Mesh(
+      new THREE.CylinderGeometry(r, r, 1, 14),
+      new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25, roughness: 0.35 })
+    );
+    human.add(m);
+    return m;
+  }
+
+  const joints = {
+    head: makeJoint(COLORS.head, 0.19),
+    neck: makeJoint(COLORS.torso, 0.085),
+    chest: makeJoint(COLORS.torso, 0.145),
+    hip: makeJoint(COLORS.torso, 0.135),
+    lShoulder: makeJoint(COLORS.arms, 0.08),
+    rShoulder: makeJoint(COLORS.arms, 0.08),
+    lElbow: makeJoint(COLORS.arms, 0.072),
+    rElbow: makeJoint(COLORS.arms, 0.072),
+    lHand: makeJoint(COLORS.hands, 0.068),
+    rHand: makeJoint(COLORS.hands, 0.068),
+    lHip: makeJoint(COLORS.legs, 0.085),
+    rHip: makeJoint(COLORS.legs, 0.085),
+    lKnee: makeJoint(COLORS.legs, 0.078),
+    rKnee: makeJoint(COLORS.legs, 0.078),
+    lFoot: makeJoint(COLORS.feet, 0.075),
+    rFoot: makeJoint(COLORS.feet, 0.075),
+  };
+
+  const links = [
+    ["neck", "head", COLORS.head, 0.07],
+    ["hip", "chest", COLORS.torso, 0.11],
+    ["chest", "neck", COLORS.torso, 0.095],
+    ["chest", "lShoulder", COLORS.torso, 0.065],
+    ["chest", "rShoulder", COLORS.torso, 0.065],
+    ["lShoulder", "lElbow", COLORS.arms, 0.055],
+    ["lElbow", "lHand", COLORS.arms, 0.048],
+    ["rShoulder", "rElbow", COLORS.arms, 0.055],
+    ["rElbow", "rHand", COLORS.arms, 0.048],
+    ["hip", "lHip", COLORS.torso, 0.065],
+    ["hip", "rHip", COLORS.torso, 0.065],
+    ["lHip", "lKnee", COLORS.legs, 0.065],
+    ["lKnee", "lFoot", COLORS.legs, 0.052],
+    ["rHip", "rKnee", COLORS.legs, 0.065],
+    ["rKnee", "rFoot", COLORS.legs, 0.052],
+  ].map(([a, b, col, r]) => ({ a, b, mesh: makeLimb(col, r) }));
+
+  const upVec = new THREE.Vector3(0, 1, 0);
+  const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpDir = new THREE.Vector3();
+
+  function setJoint(name, x, y, z) {
+    joints[name].position.set(x, y, z);
+  }
+
+  function updateLimbs() {
+    for (const l of links) {
+      tmpA.copy(joints[l.a].position);
+      tmpB.copy(joints[l.b].position);
+      tmpDir.subVectors(tmpB, tmpA);
+      const len = Math.max(0.001, tmpDir.length());
+      l.mesh.position.copy(tmpA).addScaledVector(tmpDir, 0.5);
+      l.mesh.scale.set(1, len, 1);
+      l.mesh.quaternion.setFromUnitVectors(upVec, tmpDir.normalize());
+    }
+  }
+
+  // Privacy Noise Obfuscation Cloud (scattered jittery wave particles)
+  const NOISE_COUNT = 520;
+  const noisePos = new Float32Array(NOISE_COUNT * 3);
+  const noiseBase = new Float32Array(NOISE_COUNT * 3);
+  for (let i = 0; i < NOISE_COUNT; i++) {
+    const x = -4.2 + Math.random() * 8.4;
+    const y = 0.2 + Math.random() * 3.4;
+    const z = (Math.random() - 0.5) * 4.8;
+    noisePos[i * 3] = noiseBase[i * 3] = x;
+    noisePos[i * 3 + 1] = noiseBase[i * 3 + 1] = y;
+    noisePos[i * 3 + 2] = noiseBase[i * 3 + 2] = z;
+  }
+  const noiseGeom = new THREE.BufferGeometry();
+  noiseGeom.setAttribute("position", new THREE.BufferAttribute(noisePos, 3));
+  const noiseCloud = new THREE.Points(
+    noiseGeom,
+    new THREE.PointsMaterial({ color: 0xf97316, size: 0.14, transparent: true, opacity: 0.85 })
+  );
+  noiseCloud.visible = false;
+  scene.add(noiseCloud);
+
+  // Jittery noise rings around Tx router
+  const noiseRings = [];
+  for (let i = 0; i < 4; i++) {
+    const r = new THREE.Mesh(
+      new THREE.TorusGeometry(0.65 + i * 0.45, 0.032, 8, 36),
+      new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.55, wireframe: true })
+    );
+    r.position.set(-3.8 + i * 0.9, 1.65, 0);
+    r.visible = false;
+    scene.add(r);
+    noiseRings.push(r);
+  }
+
+  function syncUI() {
+    poseBadge.textContent = POSE_LABELS[currentPose];
+    noiseBtn.classList.toggle("active", noiseEnabled);
+    noiseBadge.style.display = noiseEnabled ? "inline-block" : "none";
+    noiseBadge.classList.toggle("noise-on", noiseEnabled);
+    human.visible = currentPose !== "empty";
+    bed.visible = currentPose === "sleeping";
+    fallRing.visible = currentPose === "falling";
+    noiseCloud.visible = noiseEnabled;
+    noiseRings.forEach((r) => { r.visible = noiseEnabled; });
+    human.rotation.set(0, 0, 0);
+    human.position.set(0, 0, 0);
+  }
+  syncUI();
+
+  poseSelect.addEventListener("change", (e) => {
+    currentPose = e.target.value;
+    syncUI();
+  });
+  noiseBtn.addEventListener("click", () => {
+    noiseEnabled = !noiseEnabled;
+    syncUI();
+  });
+
+  function applyPose(t) {
+    if (currentPose === "empty") return;
+
+    if (currentPose === "standing") {
+      const br = Math.sin(t * 2.0) * 0.02;
+      setJoint("head", 0, 2.28 + br, 0);
+      setJoint("neck", 0, 2.02 + br, 0);
+      setJoint("chest", 0, 1.72 + br, 0);
+      setJoint("hip", 0, 1.12, 0);
+      setJoint("lShoulder", 0, 1.88 + br, -0.28);
+      setJoint("rShoulder", 0, 1.88 + br, 0.28);
+      setJoint("lElbow", 0.06, 1.48, -0.35);
+      setJoint("rElbow", 0.06, 1.48, 0.35);
+      setJoint("lHand", 0.14, 1.12, -0.36);
+      setJoint("rHand", 0.14, 1.12, 0.36);
+      setJoint("lHip", 0, 1.05, -0.17);
+      setJoint("rHip", 0, 1.05, 0.17);
+      setJoint("lKnee", 0, 0.56, -0.17);
+      setJoint("rKnee", 0, 0.56, 0.17);
+      setJoint("lFoot", 0.05, 0.08, -0.17);
+      setJoint("rFoot", 0.05, 0.08, 0.17);
+      human.rotation.set(0, 0.35, 0);
+    } else if (currentPose === "walking") {
+      const s = Math.sin(t * 3.4);
+      const bob = Math.abs(Math.cos(t * 3.4)) * 0.07;
+      setJoint("head", 0, 2.26 + bob, 0);
+      setJoint("neck", 0, 2.00 + bob, 0);
+      setJoint("chest", 0, 1.70 + bob, 0);
+      setJoint("hip", 0, 1.10 + bob * 0.7, 0);
+      setJoint("lShoulder", 0, 1.86 + bob, -0.28);
+      setJoint("rShoulder", 0, 1.86 + bob, 0.28);
+      setJoint("lElbow", -s * 0.24, 1.46 + bob, -0.34);
+      setJoint("rElbow", s * 0.24, 1.46 + bob, 0.34);
+      setJoint("lHand", -s * 0.48 + 0.12, 1.16 + bob, -0.35);
+      setJoint("rHand", s * 0.48 + 0.12, 1.16 + bob, 0.35);
+      setJoint("lHip", 0, 1.03 + bob * 0.5, -0.17);
+      setJoint("rHip", 0, 1.03 + bob * 0.5, 0.17);
+      setJoint("lKnee", s * 0.28, 0.55 + Math.max(0, s) * 0.08, -0.17);
+      setJoint("rKnee", -s * 0.28, 0.55 + Math.max(0, -s) * 0.08, 0.17);
+      setJoint("lFoot", s * 0.52, 0.08 + Math.max(0, s) * 0.12, -0.17);
+      setJoint("rFoot", -s * 0.52, 0.08 + Math.max(0, -s) * 0.12, 0.17);
+      human.position.set(Math.sin(t * 0.65) * 0.55, 0, 0);
+      human.rotation.set(0, 0.35, 0);
+    } else if (currentPose === "falling") {
+      // Clear dramatic elderly fall detection pose on the floor
+      setJoint("head", 1.18, 0.32, 0.12);
+      setJoint("neck", 0.92, 0.30, 0.08);
+      setJoint("chest", 0.60, 0.28, 0.04);
+      setJoint("hip", 0.02, 0.24, 0.0);
+      setJoint("lShoulder", 0.72, 0.32, -0.24);
+      setJoint("rShoulder", 0.72, 0.30, 0.30);
+      setJoint("lElbow", 1.04, 0.22, -0.56);
+      setJoint("rElbow", 0.95, 0.16, 0.62);
+      setJoint("lHand", 1.38, 0.14, -0.68);
+      setJoint("rHand", 1.28, 0.12, 0.78);
+      setJoint("lHip", -0.05, 0.22, -0.16);
+      setJoint("rHip", -0.05, 0.22, 0.16);
+      setJoint("lKnee", -0.56, 0.38, -0.26);
+      setJoint("rKnee", -0.58, 0.18, 0.28);
+      setJoint("lFoot", -1.04, 0.12, -0.22);
+      setJoint("rFoot", -1.06, 0.12, 0.38);
+      const pulse = 1.0 + Math.sin(t * 4.5) * 0.09;
+      fallRing.scale.set(pulse, pulse, 1);
+      fallRing.material.opacity = 0.45 + Math.sin(t * 4.5) * 0.25;
+    } else if (currentPose === "sleeping") {
+      const breath = (Math.sin(t * 1.8) * 0.5 + 0.5) * 0.085;
+      setJoint("head", -0.92, 0.56, 0);
+      setJoint("neck", -0.68, 0.48, 0);
+      setJoint("chest", -0.36, 0.50 + breath, 0);
+      setJoint("hip", 0.18, 0.46, 0);
+      setJoint("lShoulder", -0.42, 0.48 + breath * 0.5, -0.26);
+      setJoint("rShoulder", -0.42, 0.48 + breath * 0.5, 0.26);
+      setJoint("lElbow", -0.05, 0.44, -0.34);
+      setJoint("rElbow", -0.05, 0.44, 0.34);
+      setJoint("lHand", 0.22, 0.46 + breath * 0.4, -0.18);
+      setJoint("rHand", 0.22, 0.46 + breath * 0.4, 0.18);
+      setJoint("lHip", 0.22, 0.44, -0.16);
+      setJoint("rHip", 0.22, 0.44, 0.16);
+      setJoint("lKnee", 0.68, 0.45, -0.17);
+      setJoint("rKnee", 0.68, 0.45, 0.17);
+      setJoint("lFoot", 1.12, 0.44, -0.17);
+      setJoint("rFoot", 1.12, 0.44, 0.17);
+    }
+    updateLimbs();
+  }
+
+  // Animation Loop
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.016;
+
+    // Expanding WiFi ripples from Tx
+    for (const w of txWaves) {
+      const p = (w.userData.phase + t * 0.28) % 1.0;
+      const sc = 0.35 + p * 8.2;
+      w.scale.set(sc, sc * 0.52, sc * 0.62);
+      w.material.color.setHex(noiseEnabled ? 0xfb923c : 0x38bdf8);
+      w.material.opacity = (1.0 - p) * (noiseEnabled ? 0.18 : 0.28);
+    }
+
+    // Scattered bounce rings off the human body
+    const showBounce = currentPose !== "empty" && !noiseEnabled;
+    for (const r of bounceRings) {
+      r.visible = showBounce;
+      if (!showBounce) continue;
+      const p = (r.userData.phase + t * 0.45) % 1.0;
+      const sc = 0.35 + p * 2.2;
+      r.scale.set(sc, sc, 1);
+      r.position.x = 0.15 + p * 3.8;
+      r.position.y = currentPose === "falling" || currentPose === "sleeping" ? 0.65 + p * 0.65 : 1.55;
+      r.material.opacity = (1.0 - p) * 0.52;
+    }
+
+    // Privacy Noise jitter animation
+    if (noiseEnabled) {
+      const attr = noiseGeom.attributes.position;
+      for (let i = 0; i < NOISE_COUNT; i++) {
+        attr.array[i * 3] = noiseBase[i * 3] + Math.sin(t * 7 + i) * 0.22;
+        attr.array[i * 3 + 1] = noiseBase[i * 3 + 1] + Math.cos(t * 8 + i * 1.3) * 0.22;
+        attr.array[i * 3 + 2] = noiseBase[i * 3 + 2] + Math.sin(t * 6 + i * 0.7) * 0.22;
+      }
+      attr.needsUpdate = true;
+      noiseRings.forEach((nr, idx) => {
+        nr.rotation.x = t * (1.2 + idx * 0.35);
+        nr.rotation.y = t * (0.9 + idx * 0.25);
+        nr.position.y = 1.65 + Math.sin(t * 3 + idx) * 0.18;
+      });
+    }
+
+    applyPose(t);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+</body>
+</html>
