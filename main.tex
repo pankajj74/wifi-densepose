@@ -1,0 +1,899 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{tcolorbox}
+
+% Custom box for Non-Tech Readers ('In Simple Words')
+\newtcolorbox{simplebox}[1][]{
+  colback=gray!10,
+  colframe=black!65,
+  fonttitle=\bfseries,
+  title=In Simple Words (#1)
+}
+
+\begin{document}
+
+\title{Through the Walls: A Simple and Complete Guide to WiFi-DensePose, Its Real-World Uses, Risks, and Privacy}
+
+\author{\IEEEauthorblockN{Pankaj Ahirwar}}
+
+\maketitle
+
+\begin{abstract}
+Most devices that understand human movement today use cameras. Cameras are helpful, but they stop working in the dark, cannot see behind walls or closed doors, and make people feel uncomfortable about their privacy in bedrooms, bathrooms, and hospitals. A newer technology called WiFi-DensePose offers a very different way to sense the human body. Instead of using light and a camera lens, it uses invisible radio waves coming from ordinary WiFi equipment. Because the human body is mostly made of water, walking, sitting, raising a hand, or even breathing slightly changes how WiFi waves bounce around a room. Smart AI (Artificial Intelligence, which is computer software trained to spot patterns) reads these tiny changes using CSI (Channel State Information, which is detailed data about how a WiFi signal changes across space and frequencies) and draws a map of the human body divided into 24 simple regions such as the head, chest, arms, hands, and legs. With the formal 2025 release of IEEE 802.11bf (the official global WiFi sensing standard), this idea is slowly moving from university labs toward future home and office devices. This paper is a complete, easy-to-read theory guide written so that even a beginner or non-technical student can understand it clearly on the first read, while still covering the core ideas experts care about. We explain how WiFi waves travel, review past landmark studies, separate real science from viral internet myths, explore four real-world viewpoints (everyday people, doctors, security and rescue teams, and hackers or scammers), study privacy laws such as India's DPDP Act 2023 and Europe's GDPR, and share practical ways to stay safe. This document contains theory only; practical experiments will be added in a future version.
+\end{abstract}
+
+\begin{IEEEkeywords}
+WiFi-DensePose, WiFi Sensing, Channel State Information (CSI), IEEE 802.11bf-2025, Human Pose Estimation, Smart Homes, Healthcare Monitoring, Privacy, DPDP Act 2023, GDPR.
+\end{IEEEkeywords}
+
+\begin{simplebox}[The Whole Paper in 5 Simple Lines]
+1) Your home WiFi already fills your rooms with invisible radio waves. 2) Whenever you move or breathe, your body changes how those waves bounce---just like ripples in a swimming pool. 3) WiFi-DensePose uses AI (Artificial Intelligence) to turn those wave changes into a 24-part body map without any camera. 4) It can help doctors detect elderly falls and help rescue teams find survivors, but it can also hurt privacy because walls cannot block radio waves. 5) This guide explains the full technology, myths, four real-life viewpoints, privacy laws, and safety tips in simple English.
+\end{simplebox}
+
+\section{INTRODUCTION (SEEING WITHOUT CAMERAS)}
+
+\begin{simplebox}[The Water Ripple Analogy]
+Imagine standing inside a calm swimming pool while a friend splashes water from one side. As the ripples move across the pool, they bump into your legs, stomach, and arms. Because your body is in the way, the ripples change shape before they reach the opposite wall. Now suppose a smart computer only watches the ripples hitting the far wall---without ever looking at you with eyes or a camera. By studying how the ripples changed, it could guess whether you are standing straight, sitting down, or waving your hand. WiFi-DensePose works in the exact same way, except it uses invisible radio waves from a WiFi router instead of water.
+\end{simplebox}
+
+\subsection{What If Your Home WiFi Router Had Invisible Eyes?}
+
+Most people think a WiFi router (the small box that brings wireless internet into a home or office) only does one job: sending websites, videos, and messages to phones and laptops. That was true for many years. Every second, your router sends out invisible radio waves that travel through the air, bounce off walls, pass through furniture, and reach your phone. Because we cannot see or feel these waves, we normally ignore them unless the internet slows down.
+
+However, scientists realized something surprising. While those radio waves travel through a room, they do not only hit phones. They also hit tables, chairs, doors, pets, and people. Every time a person walks across the living room, lies down on a bed, or raises an arm to pick up a cup, the invisible waves change slightly. If a smart receiver reads those tiny changes carefully, the wireless network begins to act a bit like invisible eyes---it can sense motion, breathing, and even general body posture without taking a single photo.
+
+This idea is officially known as WiFi sensing (using WiFi radio waves to notice movement, presence, or activity in a space). A specific, advanced form of this idea is called WiFi-DensePose (a method that tries to map WiFi signal changes directly onto a detailed shape of the human body). Even though it sounds like science fiction, it is built on real, well-studied physics and modern computer software.
+
+\subsection{Why Normal Cameras Fail in Many Situations}
+
+To understand why researchers are so excited about WiFi sensing, it helps to look at the everyday problems of normal optical cameras (standard cameras that capture visible light, like the one on your phone or a CCTV camera mounted on a wall). Optical cameras are great for clear photos and videos in bright daylight, yet they fail badly in several common situations:
+
+\begin{itemize}
+\item Darkness and Poor Lighting: A regular camera needs light to see. When the lights are turned off at night, or when a room fills with thick smoke during a fire, a normal camera often sees nothing except a dark or blurry screen.
+\end{itemize}
+
+\begin{itemize}
+\item Blocked Views (Occlusion): Occlusion (something standing between the camera lens and the person) completely stops a normal camera. A closed wooden door, a curtain, a blanket on a bed, a bookshelf, or a wall blocks visible light immediately.
+\end{itemize}
+
+\begin{itemize}
+\item Privacy Fear and Discomfort: Almost nobody wants a video camera inside a bedroom, bathroom, changing room, or hospital recovery room. Even if the camera maker promises the video stays safe, people still worry about hacking, accidental leaks, or someone secretly watching them.
+\end{itemize}
+
+\begin{itemize}
+\item Limited Viewing Angle: A single camera only sees what sits directly in front of its lens. If a person walks behind a corner or drops to the floor behind a sofa, the camera misses the event completely.
+\end{itemize}
+
+Wireless radio waves behave very differently from visible light. They work identically in pitch darkness, pass easily through wooden doors, curtains, drywall, and blankets, and fill an entire room in every direction at once. At the same time, they never capture a person's face, skin color, clothes, or phone screen---though, as we will explain carefully later in this paper, they still create serious new privacy worries of their own.
+
+\subsection{Why This Topic Matters Right Now (IEEE 802.11bf-2025)}
+
+For more than ten years, WiFi sensing stayed mostly inside university research labs. Scientists had to use old computer WiFi cards, custom software tricks, and messy manual setups just to read the raw radio data. Ordinary families could not buy a router with built-in WiFi sensing rules because no global standard existed to tell different brands how to work together.
+
+That changed in 2025 with the formal publication of IEEE 802.11bf (the official international technical rulebook written by the IEEE standards group specifically for WiFi sensing). A standard (an agreed set of rules followed by chipmakers and router companies worldwide) makes sure that devices from different brands speak the same language. IEEE 802.11bf defines how WiFi routers, phones, laptops, and smart-home gadgets can politely schedule sensing checks, send radio test pulses, and share wave measurements without breaking normal internet speeds.
+
+Because IEEE 802.11bf is now published, chip manufacturers and router makers have a clear roadmap to include sensing features in future products. That makes right now the most important moment to understand both the helpful side and the risky side of WiFi-DensePose before it quietly arrives in homes, hospitals, offices, and apartments around the world.
+
+\subsection{Research Goals and Who Should Read This Paper}
+
+This paper is written with one simple promise: you should not need an engineering degree to understand a technology that could soon sit inside your own home router. We aim to answer four everyday questions in plain English:
+
+\begin{itemize}
+\item Question 1 (How does it work?): How can invisible WiFi waves turn into a rough map of a moving human body?
+\end{itemize}
+
+\begin{itemize}
+\item Question 2 (What is real vs. fake?): Which claims about WiFi-DensePose are proven by real scientists, and which viral videos or posts exaggerate the truth?
+\end{itemize}
+
+\begin{itemize}
+\item Question 3 (Who wins and who is at risk?): How does this technology affect ordinary people, doctors, security or rescue teams, and hackers or scammers?
+\end{itemize}
+
+\begin{itemize}
+\item Question 4 (How do we stay safe?): What do privacy laws say about radio waves crossing walls, and what simple steps can protect us?
+\end{itemize}
+
+Table I provides a friendly reading roadmap so every type of reader---from a curious student to a busy doctor or a cybersecurity learner---can jump straight to the sections that matter most to them.
+
+\begin{table*}[t]
+\centering
+\caption{READER ROADMAP: HOW TO USE THIS PAPER BASED ON YOUR BACKGROUND}
+\begin{tabular}{@{}p{3.96cm}p{4.62cm}p{7.92cm}@{}}
+\toprule
+\textbf{Reader Type} & \textbf{Recommended Sections} & \textbf{What You Will Learn} \\ \midrule
+Curious Student or Non-Tech Reader & Sections I, II, III (Myths vs. Facts), VI-A, VII, VIII-B & Simple analogies, what WiFi sensing can really do, scam warnings, and easy home safety tips. \\ \addlinespace
+Doctor, Nurse, or Healthcare Student & Sections I, V, VI-B, VII, VIII-A & Contactless fall detection, breathing monitoring, patient dignity, and medical data privacy rules. \\ \addlinespace
+Security, Police, or Rescue Planner & Sections III, IV, V, VI-C, VII & Through-wall search-and-rescue limits, intruder detection, and legal rules against spying. \\ \addlinespace
+Cybersecurity / Tech Learner & Sections II, III, IV, VI-D, VIII, X & CSI concepts, phase cleaning, threat models, passive eavesdropping, and defense design ideas. \\ \addlinespace
+Everyday Parent or Homeowner & Abstract, TL;DR Box, VI-A, VI-D, VIII-B & How to spot fake WiFi X-ray apps, protect kids' privacy, and check router settings safely. \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Why Simple Education Matters}
+
+Whenever a powerful new technology goes viral on social media, two opposite problems happen. First, panic spreads: people read scary headlines claiming their router is taking HD secret videos of them right now. Second, carelessness spreads: people ignore real privacy risks because the technology feels too confusing or invisible. Clear, honest, plain-English education fixes both problems. It helps families stay calm while asking the right questions of router makers, app stores, and lawmakers.
+
+Throughout this paper, we also follow a helpful reading rule: whenever we introduce a technical word or short form, we immediately explain its everyday meaning inside brackets right next to it. You will never have to stop reading and search Google just to finish a sentence.
+
+\section{BASIC CONCEPTS EXPLAINED SIMPLY}
+
+\begin{simplebox}[The Music Orchestra Analogy]
+Imagine standing outside a concert hall while a full orchestra plays inside. Normal WiFi signal bars (RSSI) act like a basic volume meter: they only tell you whether the music sounds loud or quiet. Detailed WiFi data (CSI) acts like a master musician's ear: it separates every single instrument, hearing the exact pitch, timing, and echo of each violin, drum, and flute. Because a human body changes the echoes inside a room, hearing all those details at once lets a computer notice movement that a simple loudness meter completely misses.
+\end{simplebox}
+
+\subsection{How WiFi Waves Travel Inside a Room}
+
+When you speak inside an empty room, your voice does not only travel in a straight line to your friend's ears. Some sound goes straight across, some bounces off the ceiling, some echoes off the side walls, and some bounces off the floor. Your friend actually hears all of those slightly delayed copies mixed together. Radio waves from a WiFi router behave in a very similar way.
+
+In wireless engineering, this mixing of many wave copies is called multipath (literally 'many paths'---meaning one radio signal arrives at the receiver along several different routes at the same time). Inside a normal home or office, WiFi waves interact with objects in four simple ways:
+
+\begin{itemize}
+\item Direct Path (Line-of-Sight, or LoS): This is the cleanest route where a wave travels straight from the router to the receiver with nothing blocking the way.
+\end{itemize}
+
+\begin{itemize}
+\item Reflection (Bouncing): When a WiFi wave hits a large, flat surface such as a concrete wall, a tiled floor, a mirror, or a metal fridge door, it bounces off cleanly---just like a rubber ball bouncing off a wall.
+\end{itemize}
+
+\begin{itemize}
+\item Scattering (Spreading): When a wave hits a smaller, bumpy, or curved object---like a human arm, a house plant, a pile of clothes, or a chair leg---it breaks apart and spreads outward in many different directions at once.
+\end{itemize}
+
+\begin{itemize}
+\item Diffraction (Bending Around Edges): When a wave reaches the sharp edge of a doorway, window frame, or hallway corner, part of the wave bends gently around the edge into the space behind it.
+\end{itemize}
+
+Because a human body is made of roughly 60 percent water (which strongly reflects and absorbs radio waves), every person standing in a room acts like a moving reflector and scatterer. When you stay completely still, the room's wave echoes look mostly steady. When you shift your weight, wave your hand, or walk across the carpet, the path length of the waves bouncing off your body changes by a few centimeters. Those tiny length changes shift the timing and strength of the waves arriving at the receiver.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{diagram_multipath.png}
+\caption{Conceptual diagram showing how WiFi radio waves travel through a room along multiple paths (multipath): direct line-of-sight, ceiling reflection, furniture bounce, and dynamic scattering off a human body.}
+\end{figure*}
+
+\subsection{Understanding Frequency, Wavelength, and WiFi Bands}
+
+Ordinary WiFi works on three common radio bands (ranges of invisible wave speeds assigned for wireless devices): 2.4 GHz, 5 GHz, and 6 GHz. Here, GHz (gigahertz) simply counts how many billions of times the invisible wave swings back and forth every second. A higher frequency means shorter waves.
+
+\begin{itemize}
+\item 2.4 GHz Band (Longer Waves, Better Wall Crossing): The wavelength (the physical distance from one wave peak to the next) is roughly 12.5 centimeters (about the width of your palm). These longer waves pass through walls well and cover big houses, though they see less fine body detail.
+\end{itemize}
+
+\begin{itemize}
+\item 5 GHz Band (Medium Waves, Balanced Detail): The wavelength is roughly 6 centimeters (about the length of your thumb). These waves carry faster internet and notice smaller movements like hand gestures or chest movement while breathing, though thick brick walls weaken them faster.
+\end{itemize}
+
+\begin{itemize}
+\item 6 GHz \& 60 GHz Bands (Very Short Waves, High Detail): Higher bands like 60 GHz (millimeter-wave, where waves are only about 5 millimeters long---roughly the width of a grain of rice) can detect extremely tiny finger or breathing motions, but walls easily stop them.
+\end{itemize}
+
+This wavelength trade-off explains a simple rule of physics: lower waves go through walls more easily but see blurrier body shapes, while shorter waves see sharper details but struggle to pass through thick walls.
+
+\subsection{RSSI vs. CSI: Simple Bar Strength vs. Rich Wave Detail}
+
+If you glance at the top corner of your smartphone, you see small curved WiFi bars. Behind the scenes, your phone calculates RSSI (Received Signal Strength Indicator, which is just one single rough number telling you how loud or strong the WiFi signal feels overall). While RSSI is helpful to know whether your video call might freeze, it throws away almost all of the interesting clues about what is happening in the room.
+
+Modern WiFi systems use a clever trick called OFDM (Orthogonal Frequency-Division Multiplexing, a method that splits one wide WiFi highway into dozens of tiny side-by-side narrow lanes called subcarriers). Instead of combining everything into one single loudness number, CSI (Channel State Information, which is detailed data describing how every single narrow subcarrier changed on its trip from sender to receiver) saves two pieces of information for each lane:
+
+\begin{itemize}
+\item Amplitude (Wave Height / Strength): Tells how strong or weak that specific sub-wave arrived after bouncing around the room.
+\end{itemize}
+
+\begin{itemize}
+\item Phase (Wave Timing / Position in the Cycle): Tells whether that sub-wave arrived slightly earlier or slightly later in its repeating up-and-down rhythm.
+\end{itemize}
+
+Putting both pieces together gives a clean, simple formula used throughout wireless research. Every symbol in Equation (1) is explained immediately in plain words below:
+
+\begin{equation}
+H(f_k, t) = |H(f_k, t)| e^{j \angle H(f_k, t)}
+\end{equation}
+In plain words: H(f\_k, t) is the full CSI measurement for a specific narrow wave lane f\_k at moment t. The left part |H(f\_k, t)| is simply the Amplitude (how tall/strong the wave arrived). The right part e^{j∠H(f\_k, t)} uses standard math notation to store the Phase (exact timing shift of the wave cycle). Because a router captures dozens of wave lanes across multiple antennas every second, these measurements form a rich digital picture of the room.
+
+\begin{table*}[t]
+\centering
+\caption{SIMPLE COMPARISON: NORMAL WIFI BARS (RSSI) VS. DETAILED WIFI DATA (CSI)}
+\begin{tabular}{@{}p{3.96cm}p{5.61cm}p{6.93cm}@{}}
+\toprule
+\textbf{Feature} & \textbf{RSSI (Normal Signal Bars)} & \textbf{CSI (Detailed Wave Data)} \\ \midrule
+What it looks like & One simple number (like '3 out of 4 bars') & Many numbers across dozens of narrow wave lanes \\ \addlinespace
+Music analogy & Total volume of the whole room & Exact note, echo, and timing of every instrument \\ \addlinespace
+Timing (Phase) info & Completely thrown away & Carefully kept and used to spot tiny motions \\ \addlinespace
+Sensitivity to people & Low (only notices huge changes or being very close) & High (notices walking, arm swings, and even breathing) \\ \addlinespace
+Where it comes from & Any phone or laptop shows it easily & Needs special lab cards, hobby boards, or IEEE 802.11bf \\ \addlinespace
+Main sensing use & Basic 'someone is nearby' checks & Activity tracking, fall detection, and WiFi-DensePose \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{What Do Fresnel Zones Mean?}
+
+You may hear researchers mention Fresnel zones (invisible oval-shaped rings floating in the air between a WiFi sender and receiver). You do not need hard math to picture them. Imagine stretching an invisible football-shaped bubble from the router on one side of a room to a laptop on the other side, with smaller and larger shells wrapped inside one another like layers of an onion.
+
+Whenever a person walks across those invisible onion layers, the reflected wave either lines up smoothly with the direct wave (making the signal momentarily stronger) or clashes against it (making the signal momentarily weaker). That repeating up-and-down rhythm tells software not just that someone moved, but roughly how fast and in which direction they crossed the room.
+
+\subsection{Pose Estimation vs. DensePose (The 24 Body Regions)}
+
+Once we have detailed WiFi data, what kind of picture is the computer trying to draw? There are three common levels of body understanding used in AI (Artificial Intelligence, smart pattern-learning software):
+
+\begin{itemize}
+\item Level 1 --- Presence \& Activity Detection: The simplest level. It only answers simple labels like 'room is empty', 'someone is walking', or 'someone fell down'.
+\end{itemize}
+
+\begin{itemize}
+\item Level 2 --- Skeleton Keypoints (Stick Figure): Slightly smarter. The computer tries to guess the location of around 17 body joints---like the nose, shoulders, elbows, wrists, hips, knees, and ankles---and connects them with straight lines like a stick figure.
+\end{itemize}
+
+\begin{itemize}
+\item Level 3 --- DensePose (Full 24-Part Surface Map): The most detailed level. Instead of thin stick lines, DensePose maps the visible surface of a human body onto 24 labeled body regions---such as the head, chest/torso (front and back), left and right upper arms, lower arms, hands, thighs, lower legs, and feet. Each spot on the body also receives a pair of smooth grid coordinates called UV coordinates (think of wrapping a flat map sticker neatly around a curved 3D arm or leg so the computer knows which exact side faces forward).
+\end{itemize}
+
+To make this crystal clear for non-technical readers, Table III lists how the 24 DensePose body regions cover the entire human figure.
+
+\begin{table}[t]
+\centering
+\caption{THE 24 HUMAN BODY REGIONS USED BY DENSEPOSE (GROUPED SIMPLY)}
+\begin{tabular}{@{}p{1.97cm}p{1.64cm}p{4.59cm}@{}}
+\toprule
+\textbf{Body Area} & \textbf{Number of Regions} & \textbf{Simple Description of What Is Mapped} \\ \midrule
+Torso (Core) & 2 regions & Front of chest/stomach (1) and back of torso (1). \\ \addlinespace
+Head & 2 regions & Right/left sides of the head and face region (general shape, not face ID). \\ \addlinespace
+Hands & 2 regions & Right hand (1) and left hand (1). \\ \addlinespace
+Feet & 2 regions & Right foot (1) and left foot (1). \\ \addlinespace
+Upper Arms & 4 regions & Right upper arm front/back (2) and left upper arm front/back (2). \\ \addlinespace
+Lower Arms & 4 regions & Right forearm front/back (2) and left forearm front/back (2). \\ \addlinespace
+Thighs (Upper Legs) & 4 regions & Right thigh front/back (2) and left thigh front/back (2). \\ \addlinespace
+Calves (Lower Legs) & 4 regions & Right calf front/back (2) and left calf front/back (2). \\ \addlinespace
+Total Body Map & 24 regions & Combined together, these wrap the entire human silhouette smoothly. \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How AI / Neural Networks Learn Patterns}
+
+A normal rule-based computer program needs exact step-by-step instructions written by a human programmer. Nobody on Earth can sit down and write manual 'if-else' rules like: 'if wave lane 12 drops by 3 percent while lane 19 shifts right, the person is scratching their left elbow.' The math of bouncing room echoes is simply too messy.
+
+Instead, researchers use neural networks (AI software loosely inspired by tiny connected brain cells that learn by practicing on thousands of examples). Think of teaching a young child to recognize cats and dogs. You do not hand the child a geometry textbook measuring ear angles. You show the child hundreds of pictures while gently saying 'cat', 'dog', 'cat'. Over time, the child's brain adjusts itself automatically until it guesses correctly on brand-new photos.
+
+WiFi-DensePose learns the exact same way. During training (practice time in a lab), researchers show the AI thousands of matched pairs: 'this messy wave pattern happened when a person was sitting with raised arms.' Gradually, the neural network adjusts millions of tiny internal numbers called weights (like small volume knobs inside the AI) until it becomes surprisingly good at turning raw radio patterns into plausible body maps.
+
+\section{PAST RESEARCH AND REALITY CHECK (LITERATURE REVIEW)}
+
+\begin{simplebox}[Real Science vs. Clickbait Headlines]
+Every few months, a viral post claims: 'Hackers can now watch you in 4K HD through brick walls using your normal WiFi!' That is heavily exaggerated. Real scientists DID prove that radio waves can track moving body shapes, breathing, and even tell people apart using specialized methods. Knowing which study proved what protects you from both unnecessary fear and clever scams.
+\end{simplebox}
+
+\subsection{MIT RF-Pose (2018): The Big Breakthrough Through Walls}
+
+One of the earliest famous breakthroughs came from researchers at MIT (Massachusetts Institute of Technology) in 2018, in a study called RF-Pose (Radio Frequency Pose Estimation, predicting human stick-figure positions using radio signals). They built a special wall-mounted radio box that sent out weak, safe radio sweeps and caught the echoes bouncing back from people---even when the people walked behind solid walls or stood in complete darkness.
+
+MIT's smartest idea was not just the radio hardware. It was their training method: they recorded volunteers using both a normal camera and their radio box at the same time. A camera AI labeled each volunteer's moving stick figure automatically, acting like a teacher. Once practice finished, they turned off the camera completely. The radio-only system could now track people walking, sitting, and stepping behind walls without light. However, MIT's system used custom-built radar-style radio equipment---not an ordinary home WiFi router.
+
+\subsection{Person-in-WiFi (2019): Moving to Ordinary WiFi Hardware}
+
+A year later, in 2019, researchers published Person-in-WiFi. Their goal was clear: could we drop MIT's expensive custom radio gear and use ordinary WiFi chipsets instead? They used Intel 5300 WiFi cards (an older laptop WiFi card beloved by university labs because modified software can read detailed CSI data from it) with three antennas sending and receiving WiFi packets across 30 narrow wave lanes.
+
+Their AI network learned to turn those WiFi measurements into rough body outlines (silhouettes) and 2D stick-figure skeletons. While accuracy dropped in brand-new rooms or when multiple people overlapped tightly, Person-in-WiFi proved to the entire research community that everyday WiFi hardware carried enough hidden wave detail to guess human posture.
+
+\subsection{CMU DensePose From WiFi (2022/2023): Full Body Surfaces}
+
+Building directly on Person-in-WiFi, a research team at Carnegie Mellon University (CMU) published the landmark paper 'DensePose From WiFi' (released late 2022 / early 2023). This study is the exact reason the phrase 'WiFi-DensePose' became world-famous. Instead of stopping at simple stick figures, CMU pushed the AI to predict all 24 DensePose body surface regions using three inexpensive WiFi routers arranged around a room.
+
+Their work excited both scientists and the public because it showed rough 3D-style body poses reconstructed purely from radio signals---and it used low-cost routers instead of huge lab radar dishes. At the same time, CMU's researchers were honest about limitations: their tests took place in controlled indoor layouts, the WiFi body maps were noticeably less sharp than camera images, and moving to a completely different room still remained a hard unsolved problem.
+
+\subsection{IEEE 802.11bf (2025): Bringing WiFi Sensing Into a Global Standard}
+
+While university papers proved the science, industry needed shared rules so devices from Apple, Samsung, Intel, Qualcomm, TP-Link, and others could support sensing cleanly. That led to IEEE 802.11bf, officially published in 2025. Rather than inventing a single AI pose app, IEEE 802.11bf standardizes the 'plumbing' underneath:
+
+\begin{itemize}
+\item Clear Roles: It defines which device asks for a sensing check (Sensing Initiator) and which device replies or listens (Sensing Responder, Transmitter, or Receiver).
+\end{itemize}
+
+\begin{itemize}
+\item Sub-7 GHz Support: Covers everyday 2.4 GHz, 5 GHz, and 6 GHz WiFi bands for whole-room presence, motion, and breathing awareness.
+\end{itemize}
+
+\begin{itemize}
+\item 60 GHz Support: Covers short-range high-frequency millimeter-wave WiFi for crisp hand gestures and tiny chest-motion sensing.
+\end{itemize}
+
+\begin{itemize}
+\item Coexistence With Normal Internet: Ensures sensing measurements do not seriously slow down video streaming, gaming, or downloads.
+\end{itemize}
+
+\subsection{A Quick History Timeline of Wireless Human Sensing}
+
+\begin{table*}[t]
+\centering
+\caption{KEY MILESTONES FROM BASIC WIFI MOTION TO STANDARDIZED SENSING}
+\begin{tabular}{@{}p{2.15cm}p{4.46cm}p{4.29cm}p{5.61cm}@{}}
+\toprule
+\textbf{Year} & \textbf{Milestone / Study} & \textbf{Hardware Used} & \textbf{Simple Takeaway} \\ \midrule
+2012--2015 & Early CSI Motion \& Breathing Studies & Lab WiFi NICs (e.g., Intel 5300) & Proved detailed WiFi waves notice walking and breathing. \\ \addlinespace
+2018 & MIT RF-Pose & Custom FMCW radio array & First famous through-wall human stick-figure tracking. \\ \addlinespace
+2019 & Person-in-WiFi & Commodity 802.11n WiFi cards & Replaced custom radar with standard WiFi chips for outlines. \\ \addlinespace
+2022/2023 & CMU DensePose From WiFi & Three low-cost WiFi routers & Mapped WiFi signals onto 24 smooth body regions. \\ \addlinespace
+2025 & IEEE Std 802.11bf-2025 & Global WiFi protocol standard & Official rules for built-in WLAN sensing in future hardware. \\ \addlinespace
+2025 & KIT BFId Identity Study & Standard WiFi beamforming traffic & Separate study showing identity recognition of 197 people. \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Reality Check: Myths vs. Facts (Separating Viral Claims)}
+
+Because WiFi sensing sounds dramatic, social media creators and news blogs often blur totally different studies together. Two particular viral stories deserve calm, clear fact-checking:
+
+\begin{itemize}
+\item KIT's 197-Person Identity Study (BFId) vs. DensePose: In 2025, researchers at KIT (Karlsruhe Institute of Technology in Germany) made headlines by identifying 197 human volunteers with nearly 100 percent accuracy using ambient WiFi signals---even when people carried no phone. Many social media posts mistakenly claimed 'WiFi-DensePose can now recognize your face!' In truth, KIT's BFId study used a completely different signal called BFI (Beamforming Feedback Information, regular unencrypted messages that connected phones and laptops automatically send back to a router to improve signal speed). It focused on recognizing who a person is, not drawing a 24-part DensePose map.
+\end{itemize}
+
+\begin{itemize}
+\item Unverified Viral GitHub Projects (e.g., RuView): Around 2025 and 2026, viral open-source repositories---most famously a project widely known as RuView---claimed to turn ordinary WiFi into instant real-time human pose estimation through walls, earning huge online attention. Independent developers and security reviewers who inspected the code closely pointed out major gaps: ordinary unmodified home routers could not run it out of the box, practical setups required multiple dedicated ESP32-S3 microcontrollers placed carefully around a room with manual tuning, real-world pose accuracy was still far below optical cameras, and some eye-catching early accuracy claims later had to be walked back or clarified as narrow tests.
+\end{itemize}
+
+Table V summarizes the biggest myths versus verified scientific facts so readers can judge future headlines calmly.
+
+\begin{table*}[t]
+\centering
+\caption{MYTHS VS. FACTS: CHECKING VIRAL INTERNET CLAIMS ABOUT WIFI-DENSEPOSE}
+\begin{tabular}{@{}p{4.46cm}p{6.60cm}p{5.45cm}@{}}
+\toprule
+\textbf{Viral Myth / Claim} & \textbf{Real Verified Fact} & \textbf{What It Means for You} \\ \midrule
+'Any normal home router turns into an X-ray camera with one click.' & False. DensePose needs multi-antenna positioning, special firmware or sensor nodes, fast wave capture, and training for each room. & Nobody can casually point a phone app at your router and instantly watch you. \\ \addlinespace
+'WiFi-DensePose itself identifies who you are with ~100\% accuracy.' & False. Near-100\% identification of 197 people came from KIT's separate BFId study using beamforming feedback signals, not DensePose. & Still a serious privacy warning---wireless identity tracking IS possible via other signals. \\ \addlinespace
+'Viral GitHub tools like RuView give plug-and-play HD through-wall vision.' & Misleading. Community audits found strict hardware node requirements, heavy per-room tuning, low pose detail, and overstated early claims. & Always look past viral demos and check independent technical reviews. \\ \addlinespace
+'WiFi shows your face, clothes, or what you type on your phone.' & False. Everyday 2.4/5 GHz waves are centimeters wide; they only capture rough body shapes and movement, never faces or small text. & The real danger is tracking presence, routines, and privacy---not reading your texts. \\ \addlinespace
+'Turning off your phone's WiFi makes you completely invisible.' & False. Ambient sensing watches how your body disturbs waves sent by OTHER devices in the room, even if you carry zero electronics. & Privacy must be protected at the router, standard, and law level---not just your phone. \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{HOW WIFI-DENSEPOSE WORKS (STEP-BY-STEP THEORY)}
+
+\begin{simplebox}[The Two-Language Translator]
+Think of WiFi waves as speaking 'Radio Language' (strings of numbers about wave height and echo timing). Think of a body map as speaking 'Picture Language' (heads, chests, arms, and legs). WiFi-DensePose builds a smart AI translator between those two languages. First, a camera acts as a teacher to show the translator what correct answers look like. Later, the camera is turned off forever, and the translator works using WiFi alone.
+\end{simplebox}
+
+To make the entire process easy to follow from start to finish, Fig. 2 shows the complete six-step conceptual journey from the moment a WiFi router sends a wave until a 24-part body map appears on a screen.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{diagram_pipeline.png}
+\caption{Complete conceptual flow of a WiFi-DensePose system: from wireless transmission through human-body scattering, CSI capture, signal cleaning, AI translation, and final 24-part DensePose body mapping.}
+\end{figure*}
+
+\subsection{Step 1 --- Hardware Needed (Normal Routers vs. Lab Boards)}
+
+Not every WiFi gadget allows software to peek at detailed CSI data. Most consumer phones and laptops intentionally hide that low-level radio information so apps cannot abuse it. Researchers therefore rely on four main hardware choices:
+
+\begin{itemize}
+\item Normal Unmodified Home Routers (Not Enough Alone): Standard store-bought routers focus strictly on internet speed and hide raw wave data behind locked factory firmware (the built-in software inside the router).
+\end{itemize}
+
+\begin{itemize}
+\item Custom-Flashed Router Arrays: By replacing factory software with open-source firmware (like OpenWrt) on multiple matching routers positioned around a room---as CMU did---researchers can send steady test packets and collect detailed wave logs.
+\end{itemize}
+
+\begin{itemize}
+\item Specialized Lab Network Cards (Intel 5300, Atheros, AX200/AX201): These desktop or mini-PC WiFi cards use modified Linux drivers (special translator programs letting the computer talk directly to the radio chip) to record 30 or more wave lanes across multiple antennas.
+\end{itemize}
+
+\begin{itemize}
+\item Low-Cost Hobby Boards (ESP32-S3): Small, inexpensive microcontrollers (tiny computer chips often costing less than a meal) that natively let developers read basic 2.4 GHz CSI data. While a single board only has one antenna and sees less detail than big lab setups, linking several boards together allows affordable motion and breathing research.
+\end{itemize}
+
+\begin{itemize}
+\item Future IEEE 802.11bf Hardware: Coming generations of commercial access points built under the 2025 standard will include clean, official sensing support directly inside the chip---removing the need for lab hacks.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{SIMPLE COMPARISON OF HARDWARE OPTIONS USED FOR WIFI SENSING RESEARCH}
+\begin{tabular}{@{}p{4.29cm}p{2.64cm}p{3.96cm}p{5.61cm}@{}}
+\toprule
+\textbf{Hardware Type} & \textbf{Relative Cost} & \textbf{Ease of Setup} & \textbf{Sensing Detail \& Typical Use} \\ \midrule
+Ordinary Locked Router & Low (already owned) & Cannot extract raw CSI directly & Data only; needs special firmware or 802.11bf update. \\ \addlinespace
+ESP32-S3 Tiny Boards & Very Low & Moderate (needs coding) & Basic presence, motion, and breathing with multi-node setups. \\ \addlinespace
+Lab WiFi Cards (Intel 5300 / AX200) & Moderate & Hard (special drivers/Linux) & High detail; standard choice in university datasets. \\ \addlinespace
+Multi-Router Research Array & Moderate & Hard (careful placement) & Whole-room coverage; used in CMU DensePose From WiFi. \\ \addlinespace
+Future 802.11bf Routers & Consumer pricing & Easy (built-in feature) & Official standardized room sensing (privacy controls vital). \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Step 2 --- Catching the Waves and Reading CSI}
+
+Once the sender and receiver are placed in a room, the sender transmits steady, lightweight radio packets (small bundles of wireless data) many times per second. Just like ripples hitting the far wall of a pool, those packets pass through the air, bounce off furniture and people, and reach the receiver's antennas.
+
+Every time a packet arrives, the receiver writes down its Amplitude (height/strength) and Phase (timing shift) across dozens of narrow wave lanes. Stacking several moments in a row---like flipping through a few consecutive frames of a flipbook---captures both where a person is positioned and which way their limbs are currently moving.
+
+\subsection{Step 3 --- Cleaning the Messy WiFi Signal (Phase Sanitization)}
+
+Real-world radio waves are messy. Think of trying to measure tiny ripples in a swimming pool while someone shakes the camera watching the water. Inside cheap wireless routers, the tiny internal clock inside the sender never runs at the exact same microscopic speed as the clock inside the receiver. Two common hardware errors happen automatically:
+
+\begin{itemize}
+\item CFO (Carrier Frequency Offset, a tiny mismatch in the radio wave's spinning speed between sender and receiver): Adds an unwanted constant shift to every wave timing reading.
+\end{itemize}
+
+\begin{itemize}
+\item SFO (Sampling Frequency Offset, a tiny mismatch in how fast sender and receiver count ticks of time): Adds an unwanted slanted tilt across the different narrow wave lanes.
+\end{itemize}
+
+If you feed raw, uncleaned timing numbers directly into an AI model, the AI gets completely confused by clock jitter instead of noticing human movement. Researchers therefore apply phase sanitization (a mathematical cleaning step that straightens out the fake clock tilt and random shift so only real physical movement remains). Think of leveling a tilted photo on your phone before zooming in to inspect someone's posture. Amplitude data also gets gently smoothed to erase sudden random static spikes.
+
+\subsection{Step 4 --- Turning Radio Numbers Into Body Maps}
+
+After cleaning, the computer still faces a tricky problem: radio waves look like a flat grid of wave-lane numbers, NOT like a camera photograph showing heads and elbows. Standard image AI models expect spatial 2D pictures (left, right, up, down), so CMU's architecture splits the AI job into two cooperative parts:
+
+\begin{itemize}
+\item Part 1 --- Modality Translation Network (the 'Translator'): Think of this as a creative converter. It reads the cleaned strength numbers and timing numbers separately, combines their clues together, and reshapes them into a virtual 2D feature map (an invisible grid of clues laid out like a photo frame so the next AI step can understand it naturally).
+\end{itemize}
+
+\begin{itemize}
+\item Part 2 --- RCNN Backbone (Region-based Convolutional Neural Network, a proven picture-finding AI engine originally built for normal photos): It scans the virtual map, puts an imaginary box around each detected person, and hands off zoomed-in clues to two small helper heads. One helper predicts rough stick-figure joints (Keypoint Head), and the other helper paints the full 24-region body surface map (DensePose Head).
+\end{itemize}
+
+Why include both stick-figure joints AND the 24-region map? Because guessing simple elbow and knee dots helps anchor the AI early on, making the richer 24-part body surface far more stable and realistic.
+
+\subsection{Step 5 --- Teacher-Student Training (How the Camera Disappears)}
+
+A common question beginners ask is: 'How could a WiFi model ever learn what an arm looks like without eyes?' The secret is called teacher-student training (also known as cross-modal supervision, meaning one type of sensor trains a completely different type of sensor). Fig. 3 illustrates both phases simply.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{diagram_teacher_student.png}
+\caption{Conceptual illustration of Teacher-Student training: during Phase 1 (lab practice), a camera model acts as a teacher creating correct 24-part body labels. During Phase 2 (real life), the camera is removed completely and the WiFi AI works alone.}
+\end{figure*}
+
+During Phase 1 (Practice Time), researchers turn on both a normal camera and the WiFi setup in the lab. A trusted camera AI looks at the video and writes down the 'answer key' (the correct 24-part body map for each moment). Meanwhile, the WiFi AI student only looks at the invisible radio waves and tries to guess the same answer. Whenever the student makes a mistake---say, thinking an arm is down when the camera says it is raised---it receives gentle feedback and adjusts its internal pattern knobs.
+
+During Phase 2 (Real Life), the practice ends. The camera is completely unplugged, removed, and never used again. The trained WiFi student now stands on its own, producing rough 24-part body maps strictly from ambient WiFi signals---even in total darkness.
+
+\subsection{Why Good Timing and Antenna Placement Matter}
+
+Even with brilliant AI software, physics still sets the rules. Placing antennas too close together gives the receiver nearly identical echoes from both spots, making it hard to tell left from right---just like closing one eye makes judging distance much harder. Spreading multiple antennas around a room gives the AI multiple 'angles' on the moving body, creating sharper posture estimates. Likewise, collecting faster packet updates helps capture quick motions such as stumbling or falling down.
+
+\section{LIMITATIONS AND REAL-WORLD PROBLEMS}
+
+\begin{simplebox}[Why It Isn't Magic Yet]
+Watching a short lab demo makes WiFi-DensePose look effortless. Inside real messy homes, however, moving a sofa, inviting five friends over, or changing apartments can confuse the AI dramatically. Understanding these real-world limits separates honest research from hype.
+\end{simplebox}
+
+\subsection{The New Room Problem (When Furniture Moves)}
+
+Remember that WiFi-DensePose listens to EVERY bounce inside a room---walls, ceilings, tables, metal lamps, and doors. If an AI practices strictly inside Room A (with a wooden desk on the left and a glass window on the right), it silently memorizes Room A's exact echo signature. When someone carries that exact same system into Room B (which has a concrete pillar and a sofa in a different corner), the background echoes change completely.
+
+In research language, this is called domain shift (when the real-world environment looks different from the practice environment, causing the AI's accuracy to drop sharply). Even sliding a large metal refrigerator or hanging a new thick mirror in the same room can slightly alter the baseline echoes, requiring fresh calibration (re-adjusting the system to re-learn the empty room).
+
+\subsection{Crowded Rooms and Overlapping People}
+
+One person walking across an empty living room produces clean, readable ripples. Two people walking several meters apart are still manageable. Now picture a busy family dinner, a crowded classroom, or a packed metro station with ten people standing shoulder to shoulder. Everyone's arms, legs, and torsos bounce waves at the exact same instant, creating a tangled soup of overlapping echoes. Telling whose arm belongs to which torso becomes extremely difficult for current wireless AI.
+
+\subsection{Unusual Poses, Sitting Still, and Tiny Objects}
+
+Most lab training datasets show volunteers doing ordinary actions: standing, walking slowly, sitting on a chair, or raising one arm. Real life is far more unpredictable. People curl up under thick blankets, crawl on the floor looking for a dropped key, carry giant laundry baskets, lean against counters, or wear heavy winter coats. Unfamiliar poses often confuse the AI into drawing bent or floating body parts.
+
+There is also a physics catch called the stillness problem. WiFi sensing spots large motion very easily. When someone lies completely still on a bed or sits frozen reading a book, large Doppler motion (the wave change caused by moving toward or away from a sensor) fades away. Only tiny chest movements from breathing remain---which are much harder to separate from outside street vibrations, ceiling fans, or curtains swaying in an open window.
+
+\subsection{Pets, Ceiling Fans, and Outside Interference}
+
+Homes are full of moving non-human objects. A playful dog running down the hallway, a spinning ceiling fan overhead, a robot vacuum gliding across the floor, or heavy traffic passing outside a thin window all disturb ambient WiFi waves. Without careful filtering, a naive motion detector can easily confuse a jumping cat or a blowing curtain with a human intruder---causing frustrating false alarms.
+
+\subsection{Why Collecting Training Data Is So Hard}
+
+Optical computer vision improved rapidly because the internet contains billions of labeled photos. By contrast, there is no giant public internet library of labeled WiFi CSI waves matched to 24-part body maps. Every new dataset requires researchers to physically set up synchronized routers and cameras, recruit diverse volunteers of different heights and body shapes, obtain strict ethical consent, and record hours of movement across multiple rooms. Building models that generalize fairly across all body types, wheelchairs, walking canes, and homes remains one of the biggest open challenges in wireless research.
+
+\subsection{Summary of Core Real-World Limitations}
+
+\begin{table*}[t]
+\centering
+\caption{SUMMARY OF PRACTICAL LIMITATIONS FACING WIFI-DENSEPOSE TODAY}
+\begin{tabular}{@{}p{3.80cm}p{5.94cm}p{6.76cm}@{}}
+\toprule
+\textbf{Challenge} & \textbf{Simple Explanation} & \textbf{Why It Matters in Real Life} \\ \midrule
+New Room / Layout Shift & AI memorizes the echoes of its practice room. & Accuracy drops sharply when moved to a new house or after moving heavy furniture. \\ \addlinespace
+Crowded Spaces & Waves bouncing off many people mix together. & Hard to separate limbs and identities in busy offices, parties, or public halls. \\ \addlinespace
+Unusual Poses & Lab data mostly covers normal standing/walking. & Bending, crawling, hiding under blankets, or mobility aids can confuse the model. \\ \addlinespace
+Non-Human Motion & Fans, pets, and curtains also bend WiFi waves. & Can trigger annoying false alarms in homes or hospitals. \\ \addlinespace
+Hard Training Data & Requires matched cameras + routers + volunteers. & Slows down progress and risks bias if only healthy young adults are recorded. \\ \addlinespace
+Wavelength Limit & 2.4/5 GHz waves are centimeters wide. & Cannot see sharp face details, small objects, or text on phone screens. \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{FOUR REAL-WORLD PERSPECTIVES (WHO WINS \& WHO IS AT RISK)}
+
+\begin{simplebox}[One Tool, Four Very Different Stories]
+A simple kitchen knife can help a chef cook healthy meals, help a camper cut rope, or cause harm if misused. WiFi-DensePose is the same kind of dual-use technology (a tool that can be used for great good or serious harm). To judge it fairly, we must look at it through four pairs of eyes: normal everyday people, doctors, security and rescue teams, and hackers or scammers.
+\end{simplebox}
+
+\begin{table*}[t]
+\centering
+\caption{FOUR-STAKEHOLDER COMPARISON: BENEFITS, RISKS, AND NEEDED SAFETY RULES}
+\begin{tabular}{@{}p{2.97cm}p{4.46cm}p{4.78cm}p{4.29cm}@{}}
+\toprule
+\textbf{Group} & \textbf{Main Benefit / Helpful Use} & \textbf{Main Risk / Worry} & \textbf{Safety Rules Needed} \\ \midrule
+Normal People (Daily Life \& Homes) & Smart homes without cameras (auto lights/AC, checking elderly parents safely). & Silent spying in bedrooms and bathrooms; neighbor waves crossing shared walls. & Clear opt-in ON/OFF switch, physical disable button, local processing only. \\ \addlinespace
+Doctors \& Healthcare & Fall alerts for seniors, sleep and breathing tracking without wearables, rehab progress. & Private health data leaks, false alarms, missed emergencies, patient mistrust. & Medical testing, strong encryption, zero raw-wave storage, strict privacy laws. \\ \addlinespace
+Security \& Rescue Teams & Finding survivors under rubble after earthquakes; spotting intruders in dark/smoky rooms. & Warrantless spying on homes, mass tracking of citizens or peaceful protests. & Court warrants for home scans, audit logs, strict limits on data retention. \\ \addlinespace
+Hackers \& Scammers & No positive benefit (misuse / threat actor). & Passive listening without WiFi passwords, checking empty homes for theft, fake 'WiFi X-ray' app scams. & Signal scrambling/noise, BFI encryption, app-store policing, public awareness. \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Perspective 1 --- Normal People (Daily Life \& Home Privacy)}
+
+Let us start with ordinary families living in houses, apartments, or hostels. For everyday people, WiFi-DensePose feels like a strange mix of futuristic comfort and quiet discomfort.
+
+On the bright side, imagine walking into your living room after a long day holding heavy grocery bags. Before you even touch a switch, the lights fade on warmly and the air conditioner adjusts to a comfortable temperature---not because a camera watched you, and not because you carried a phone in your pocket, but because the room gently sensed a person entering. When you leave for work, the system notices the house is empty and switches off forgotten lights, saving both electricity and money.
+
+Families with young children or aging parents also appreciate peace of mind. A working adult can check a phone notification saying 'Grandmother moved normally around the kitchen this morning' without putting an awkward, embarrassing CCTV camera inside her bedroom or living space. In shared student apartments or smart offices, automatic room-usage sensing can help book empty study rooms or stop air conditioners from cooling empty halls all night.
+
+Now look at the other side of the coin: privacy anxiety. For all of human history, closing a bedroom door or pulling a curtain meant 'nobody can observe me right now.' Even when laptops and smart TVs got built-in webcams, everyday people learned a comforting trick---put a small sticker over the lens. WiFi sensing breaks that feeling of safety. If a person wonders whether their home router (or a roommate's smart gadget, or a neighbor's router across a thin wall) can tell when they lie down, pace nervously at 3 AM, or step into the bathroom, home stops feeling like a peaceful sanctuary.
+
+A real-life example makes this vivid: suppose a landlord installs a 'smart energy-saving' WiFi router inside a rented flat. Even without a single visible camera on the ceiling, the tenant might worry whether the landlord can track what time they come home, how long they sleep, or whether friends visit overnight. Without clear consent, transparent indicator lights, and easy OFF switches, normal people will rightly reject sensing inside private spaces.
+
+\begin{table}[t]
+\centering
+\caption{EVERYDAY HOME MOMENTS: COMFORT VS. PRIVACY CONCERN}
+\begin{tabular}{@{}p{1.64cm}p{3.28cm}p{3.28cm}@{}}
+\toprule
+\textbf{Home Space} & \textbf{Helpful Smart-Home Example} & \textbf{Everyday Privacy Worry} \\ \midrule
+Living Room & Lights and AC adjust automatically when family gathers. & Tracking how many guests visit or daily TV hours. \\ \addlinespace
+Bedroom & Gentle sleep-pattern alerts without wearing a smartwatch. & Very high sensitivity---knowing sleep times or personal rest. \\ \addlinespace
+Bathroom & Fast contactless fall detection for elderly family members. & Extreme discomfort if raw motion data leaves the local room. \\ \addlinespace
+Kitchen / Hall & Turns off lights or stove reminders when room stays empty. & Building a predictable map of when nobody is home. \\ \addlinespace
+Rented Flat / Hostel & Lower electricity bills through automatic cooling control. & Landlord or hostel warden monitoring student routines silently. \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Perspective 2 --- Doctors \& Healthcare}
+
+When you talk to doctors, nurses, and caregivers for older adults, the conversation changes completely. For them, the biggest challenge is not smart lighting---it is keeping vulnerable patients safe while respecting their dignity.
+
+Consider elderly fall detection. Across the world, falls are one of the leading causes of broken hips, head injuries, and hospital stays among seniors living alone. Doctors often ask patients to wear an emergency button around their neck or wrist. In real life, many seniors forget to charge the wearable, feel embarrassed wearing it, or take it off right before stepping into a slippery shower---the exact place where dangerous falls happen most often. Putting a wall camera inside a senior's bedroom or bathroom solves the line-of-sight problem, yet almost all patients understandably refuse to live under a video lens.
+
+WiFi-DensePose offers a gentle middle path. A small sensing unit could sit discreetly on a shelf, detect a sudden downward posture change even in total darkness or steam, and send a fast alert to a nurse or family member---without recording a single photo of the patient's body. Beyond emergencies, researchers also study contactless breathing and sleep monitoring: because a breathing chest moves a few millimeters in and out, sensitive radio waves can spot pauses in breathing (such as sleep apnea, a condition where breathing briefly stops during sleep) or unusually fast breathing linked to illness.
+
+Rehabilitation after knee surgery or a stroke is another hopeful use. Normally, a doctor only sees a patient walk inside a clinic for ten minutes every few weeks. A home sensing system could give general weekly trends---such as whether the patient is standing up more steadily, walking more evenly, or spending more hours inactive---helping doctors adjust physical therapy earlier.
+
+At the same time, doctors must warn against two major dangers:
+
+\begin{itemize}
+\item Protecting Sensitive Health Information (PHI): Information about how fast someone breathes, how often they wake up at night, or whether their walking speed is slowing down is extremely private medical data. If a cheap cloud company stores or sells that data---or gets hacked---insurance companies, advertisers, or scammers could learn someone has a serious health condition.
+\end{itemize}
+
+\begin{itemize}
+\item Life-Safety Reliability: A smart light turning on two seconds late is harmless. A hospital fall sensor failing to call a nurse during a real emergency can cost a life. Before doctors trust WiFi-DensePose for medical care, every system needs strict clinical testing, clear error rates, backup alerts, and local-only data storage.
+\end{itemize}
+
+\subsection{Perspective 3 --- Security \& Rescue Teams}
+
+Physical security professionals, firefighters, and disaster rescue teams work in some of the hardest environments on Earth---places where normal cameras completely fail.
+
+Think about a terrible earthquake or a collapsed apartment building. Thick concrete rubble, dust clouds, smoke, and total darkness blind regular drones and even heat-sensing cameras. Every minute counts to rescue trapped people. Through-wall radio sensing can help search teams scan a pile of debris from outside to notice faint rhythmic movement from a breathing survivor, pointing rescuers to the right spot faster.
+
+In facility security---such as protecting power plants, warehouses, data centers, or dark storage corridors---ambient RF sensing helps detect intruders who hide behind shelves, turn off flashlights, or creep outside a camera's viewing cone. Because invisible radio waves fill the whole room, there are fewer blind spots.
+
+However, security powers can also be misused if there are no legal brakes. Imagine a surveillance van parking outside an apartment building or a neighborhood street to silently count how many people live inside each flat, or authorities deploying widespread RF tracking during peaceful public gatherings. In free societies, privacy law treats the inside of a person's home as deeply protected. Therefore, security and rescue use must follow strict rules: emergency rescue should be limited to genuine life-saving missions, law-enforcement scanning of private homes must require a judge's written warrant, every sensing scan should be logged so auditors can check for abuse, and collected motion logs should be deleted quickly.
+
+\subsection{Perspective 4 --- Hackers \& Scammers (The Dark Side)}
+
+Whenever a helpful technology appears, cybercriminals and scammers immediately ask one question: 'How can we abuse this---or trick people with it?' Looking at WiFi-DensePose through an attacker's eyes reveals four very real risks, plus one widespread scam already happening online today.
+
+\begin{itemize}
+\item 1. Passive Listening (No WiFi Password Needed): Many people assume 'my WiFi is safe because I have a strong password.' Passwords like WPA2 or WPA3 encrypt (scramble) your websites, chats, and videos so hackers cannot read your emails. However, the physical radio waves themselves must still travel openly through the air, and basic header pulses (preambles) are not hidden. A skilled attacker sitting outside with a sensitive directional antenna and specialized receiver software could passively listen to how your room's waves wiggle---without ever guessing your password or leaving any login warning inside your router.
+\end{itemize}
+
+\begin{itemize}
+\item 2. Checking If a House Is Empty (Burglary Planning): A burglar does not even need a fancy 24-part body map. Just knowing 'empty room' versus 'moving person' over several days reveals a household's exact schedule: when adults leave for office, when kids return from school, and which week the family leaves on vacation. Silent remote sensing lowers the risk of a burglar getting caught scouting on foot.
+\end{itemize}
+
+\begin{itemize}
+\item 3. Tracking Daily Routines for Stalking or Extortion: Combining motion logs over weeks lets a stalker or abusive actor build a detailed personal profile---when someone lives alone, sleeps late, receives visitors, or leaves the home unexpectedly. This context can also power targeted social engineering (tricking people into clicking fake messages, such as sending a fake delivery alert right when the attacker knows the victim is away from home).
+\end{itemize}
+
+\begin{itemize}
+\item 4. Fake 'WiFi X-Ray / See-Through-Walls' Mobile App Scams: Right now, THIS is the scam affecting the most ordinary students and families. Scammers take real news clips about CMU's DensePose research, add dramatic clickbait thumbnails, and promote fake Android APK files or sketchy apps promising 'See Through Walls Using Your Phone's WiFi!' Let us be 100 percent clear: normal smartphones strictly block apps from accessing raw CSI WiFi wave data, so those apps CANNOT see through walls. Instead, they are clever traps designed to steal your contacts, SMS messages (including bank OTPs), photos, location, or trick you into paying weekly subscription fees and installing hidden adware or banking malware.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{WARNING SIGNS OF A FAKE 'WIFI X-RAY / SEE-THROUGH-WALLS' APP SCAM}
+\begin{tabular}{@{}p{3.96cm}p{5.94cm}p{6.60cm}@{}}
+\toprule
+\textbf{Red Flag} & \textbf{What the Scammer Claims} & \textbf{What Is Actually Happening} \\ \midrule
+Outside App Store Downloads & 'Download this secret APK from Telegram or a random website.' & Unofficial APKs bypass safety scans and often carry malware or spyware. \\ \addlinespace
+Weird App Permissions & Asks for Contacts, SMS, Call Logs, Camera, and Accessibility. & WiFi wave apps have zero reason to read your OTP messages or contacts. \\ \addlinespace
+Instant HD Skeleton Graphics & Shows crisp animated skeletons immediately on a phone screen. & Just a fake pre-made animation overlay meant to impress and fool users. \\ \addlinespace
+'Free Trial' Payment Trap & Asks for card/UPI details for 'premium through-wall mode.' & Silently charges recurring weekly subscription fees for a fake tool. \\ \addlinespace
+Forced Ad Loops \& Popups & Makes you watch 5 ads or share with 10 friends to 'unlock.' & Classic viral adware trick earning scammers money from clicks. \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{PRIVACY, ETHICS, AND LAW}
+
+\begin{simplebox}[You Cannot Put Tape on a Radio Wave]
+If someone points a camera at your window, you can see it, close your curtains, or tape over a laptop lens. Radio waves are completely invisible and pass straight through walls. That means ordinary people need stronger rules, built-in safety switches, and fair laws to protect their private spaces.
+\end{simplebox}
+
+\subsection{Camera Privacy vs. WiFi Sensing Privacy}
+
+Modern society built clear habits around cameras. Signs politely warn 'CCTV in operation.' Webcams carry tiny green lights showing when they turn on. People can physically cover lenses or leave the room. WiFi sensing breaks almost every one of those protective habits:
+
+\begin{itemize}
+\item Invisibility: A sensing-capable router looks identical to an ordinary internet router. Even an expert walking into a café or hotel room cannot tell by looking whether sensing is switched on.
+\end{itemize}
+
+\begin{itemize}
+\item No Escape by Leaving Devices Off: If you want to stop GPS tracking, you switch off your phone or enable Airplane Mode. With passive WiFi sensing, your body itself bends ambient radio waves coming from other people's routers---carrying no phone makes zero difference.
+\end{itemize}
+
+\begin{itemize}
+\item Silent Firmware Updates (Function Creep): A homeowner might buy a router purely for fast internet today. Two years later, a company software update could quietly turn on motion-sensing analytics in the background without clearly explaining it. In ethics, using a tool for a new secret purpose beyond why people bought it is called function creep.
+\end{itemize}
+
+\subsection{The Neighbor Problem and the Consent Dilemma}
+
+One of the hardest ethical puzzles in WiFi sensing is called the neighbor problem. Imagine living in a crowded apartment building with thin shared walls. Family A in Flat 401 buys a smart sensing router and happily clicks 'I Agree' on the app because they want automatic lights and elderly fall alerts. That seems fair for Family A. However, 2.4 GHz radio waves do not politely stop at the painted drywall between Flat 401 and Flat 402! They pass straight through into Family B's bedroom next door. Fig. 4 illustrates this problem clearly.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{diagram_neighbor_privacy.png}
+\caption{The Neighbor Problem: a solid apartment wall blocks a regular camera completely, yet WiFi waves from Apartment A pass right through the wall into Apartment B, where the neighbor never agreed to sensing.}
+\end{figure*}
+
+Family B never bought the router, never clicked 'I Agree', does not even know sensing is running, and has no button to turn it off. Classic privacy rules built on 'Notice and Consent' (tell the user and ask them to click Agree) fail completely when invisible signals spill across property borders. This is why lawmakers, housing societies, and wireless standard committees must think beyond individual buyers and protect innocent bystanders next door.
+
+\subsection{India's DPDP Act 2023 Explained Simply}
+
+India's DPDP Act 2023 (Digital Personal Data Protection Act, 2023 --- the main national law protecting citizens' digital personal information in India) lays out clear, sensible rules for organizations collecting data about identifiable people. In the language of the law, a company collecting data is called a Data Fiduciary (the organization responsible for handling your data safely), and you are the Data Principal (the person the data belongs to).
+
+How does this apply to WiFi-DensePose? If raw radio wave numbers stay inside a tiny box for a split second and are deleted without identifying anyone, they might look anonymous. However, the moment a company links daily movement logs, sleep schedules, or presence patterns to a named customer's home address, account, or phone number, those records become personal data under the Act. Key DPDP ideas include:
+
+\begin{itemize}
+\item Clear, Free Consent (Section 6): Before turning on cloud WiFi sensing, a company must ask clearly in plain language---no buried tiny text---and explain exactly what is collected and why.
+\end{itemize}
+
+\begin{itemize}
+\item Purpose Limitation \& Deletion: Companies must only use sensing data for the promised reason (for example, sending a fall alert) and must delete it once that job is finished instead of keeping years of home activity logs.
+\end{itemize}
+
+\begin{itemize}
+\item Extra Safety for Children (Section 9): Homes have children. The law puts strict limits on tracking or behavior monitoring that could harm a child.
+\end{itemize}
+
+\begin{itemize}
+\item Right to Withdraw Consent: A family must be able to say 'stop' just as easily as they clicked 'start.'
+\end{itemize}
+
+\begin{itemize}
+\item Remaining Legal Gap: Like most laws written before IEEE 802.11bf, India's DPDP Act does not yet specifically name 'ambient WiFi/CSI waves' or explain how to protect a neighbor in Flat 402 who never signed up with Flat 401's router company.
+\end{itemize}
+
+\subsection{Europe's GDPR Explained Simply}
+
+Across Europe, the GDPR (General Data Protection Regulation --- widely regarded as one of the world's toughest privacy laws) applies strict standards that offer helpful lessons globally:
+
+\begin{itemize}
+\item Special Category Biometric \& Health Data (Article 9): Whenever WiFi sensing starts identifying WHO a person is (like KIT's BFId study) or tracks health details (breathing pauses, walking decline, sleep disorders), it can count as extra-sensitive biometric or health data. Companies generally cannot collect it without explicit, crystal-clear permission.
+\end{itemize}
+
+\begin{itemize}
+\item Privacy by Design and Default (Article 25): Companies must build privacy directly into the router before it leaves the factory---for example, keeping processing locally on the device and leaving optional cloud sensing turned OFF by default.
+\end{itemize}
+
+\begin{itemize}
+\item Data Protection Impact Assessment (Article 35): Before rolling out large-scale sensing across offices, malls, or shared apartments, organizations must formally study privacy risks and fix them beforehand.
+\end{itemize}
+
+\begin{itemize}
+\item Right to Object (Article 21): People affected by monitoring have a legal right to push back and ask why their movements are being processed.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{QUICK COMPARISON: INDIA'S DPDP ACT 2023 VS. EU GDPR FOR WIFI SENSING}
+\begin{tabular}{@{}p{3.96cm}p{6.27cm}p{6.27cm}@{}}
+\toprule
+\textbf{Privacy Topic} & \textbf{India's DPDP Act 2023} & \textbf{European Union GDPR} \\ \midrule
+Who is protected? & Data Principal (the individual person). & Data Subject (any person in the EU). \\ \addlinespace
+Consent standard & Free, specific, informed, unambiguous (Sec. 6). & Freely given, specific, informed, unambiguous (Art. 6/7). \\ \addlinespace
+Health / Biometric rules & Strict duties on personal data \& security. & Extra-strict 'Special Category' rules (Art. 9). \\ \addlinespace
+Children's protection & Strong ban on harmful tracking of minors (Sec. 9). & Special consent \& safety duties for children (Art. 8). \\ \addlinespace
+Built-in default safety & Good security safeguards \& erasure duties. & Explicit Privacy by Design \& Default (Art. 25). \\ \addlinespace
+Neighbor wave gap & Not yet specifically addressed in law text. & Requires balancing rights \& risk review (DPIA, Art. 35). \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{HOW TO STAY SAFE AND THE FUTURE}
+
+\begin{simplebox}[Smart Shields for Invisible Waves]
+Even though you cannot stick tape over invisible WiFi waves, engineers and everyday families are NOT helpless. Better router software can add harmless digital static to confuse snoops, keep smart features strictly inside your home box, and give users a clear master switch to stay in control.
+\end{simplebox}
+
+\subsection{Technical Safety Ideas (How Engineers Can Protect Us)}
+
+To keep future IEEE 802.11bf networks safe, chipmakers and router builders should layer several protections together---just like putting both a lock on the front door and a latch on the window:
+
+\begin{itemize}
+\item 1. Artificial Noise Injection (Digital Static): The router gently adds tiny, harmless, random changes into the outgoing radio wave measurements. Normal internet downloads continue working smoothly, while an eavesdropper trying to read clean motion ripples gets confused by the extra static.
+\end{itemize}
+
+\begin{itemize}
+\item 2. Fake Motion Spoofing (Decoy Ripples): Research suggests smart attackers might eventually learn to ignore simple constant static. A stronger idea is injecting gentle fake ripple patterns that look like casual movement---making an empty house look indistinguishable from an occupied one to outsiders.
+\end{itemize}
+
+\begin{itemize}
+\item 3. Scrambling and Encrypting Feedback Messages (BFI Protection): To stop identity-recognition attacks like KIT's BFId study, WiFi standards should encrypt or randomly scramble the beamforming feedback messages phones send back to routers, removing stable body fingerprints.
+\end{itemize}
+
+\begin{itemize}
+\item 4. Local Edge-Only Processing (Zero Cloud Uploads): Instead of sending raw wave data across the internet to a distant company server, a tiny AI chip inside the home router handles everything locally, forgets the raw wave numbers immediately after each second, and only sends tiny simple alerts (like 'Fall detected!') when truly needed.
+\end{itemize}
+
+\begin{itemize}
+\item 5. Lowering Unnecessary Power (Containment): Smart routers can lower their signal strength slightly when devices are nearby, reducing how far radio waves leak through shared walls into neighboring apartments.
+\end{itemize}
+
+\begin{itemize}
+\item 6. Physical RF Shielding (Extreme High-Privacy Rooms): For sensitive government rooms, medical clinics, or research labs, special conductive paints or metallic window films can block outside radio waves completely---though they also weaken regular phone and WiFi signals inside that room.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{SUMMARY OF TECHNICAL PRIVACY DEFENSES FOR FUTURE WIFI SENSING}
+\begin{tabular}{@{}p{3.96cm}p{6.93cm}p{5.61cm}@{}}
+\toprule
+\textbf{Safety Method} & \textbf{How It Helps (Plain Words)} & \textbf{Main Limitation} \\ \midrule
+Noise Injection & Adds harmless static to hide real body ripples. & Very strong smart AI might adapt to simple constant static. \\ \addlinespace
+Fake Motion Spoofing & Creates decoy wave patterns so empty rooms look busy. & Needs smarter router chips and careful tuning. \\ \addlinespace
+BFI Encryption & Locks up feedback signals so attackers cannot ID people. & Requires updated WiFi standards and chip support. \\ \addlinespace
+Local Edge Processing & Keeps data inside the home router; deletes raw waves. & Slightly raises router hardware cost. \\ \addlinespace
+Transmit Power Control & Limits how far waves leak into neighboring flats. & Too little power can shrink WiFi coverage at home. \\ \addlinespace
+RF Shielding Paint/Film & Physically blocks radio waves from crossing walls. & Expensive and also weakens normal cellular/WiFi signals. \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Simple Safety Tips Everyday Users Can Follow Today}
+
+You do not need to be a cybersecurity engineer to protect your home. Here are seven easy, practical habits any student, parent, or homeowner can follow:
+
+\begin{itemize}
+\item 1. Keep Your Router Software Updated: Router makers regularly release firmware updates (safety patches) that fix security holes and add clearer privacy controls.
+\end{itemize}
+
+\begin{itemize}
+\item 2. Check Your Router Settings for Sensing Toggles: As newer routers add 'WiFi Sensing', 'Home Presence', or 'Motion Detection' options, open your router app once every few months and switch off any sensing feature you do not genuinely need.
+\end{itemize}
+
+\begin{itemize}
+\item 3. Place Your Router Near the Center of Your Home: Placing the router in a central hallway instead of pushing it directly against a shared neighbor wall improves your own internet coverage while reducing unnecessary wave bleed next door.
+\end{itemize}
+
+\begin{itemize}
+\item 4. Never Download 'WiFi X-Ray' or 'See Through Walls' Apps: Remember---smartphone WiFi chips block raw sensing access. Any app or APK claiming to show people behind walls is a scam or malware trap.
+\end{itemize}
+
+\begin{itemize}
+\item 5. Use Strong Basic WiFi Security: Turn on WPA3 encryption (or WPA2-AES if older gadgets need it), use a strong unique password, turn off WPS (a weaker push-button shortcut), and put smart-home gadgets on a separate Guest WiFi network.
+\end{itemize}
+
+\begin{itemize}
+\item 6. Ask Questions Before Buying Smart Sensors: When buying elder-care hubs, smart TVs, or mesh routers, check the privacy label: 'Does sensing stay off by default? Does it run locally or send data to the cloud?'
+\end{itemize}
+
+\begin{itemize}
+\item 7. Stay Calm and Informed: Remember that WiFi sensing cannot take clear camera photos of your face or read your phone screen. Awareness---not panic---keeps you safe.
+\end{itemize}
+
+\subsection{What the Next 5 to 10 Years Look Like (WiFi 7, 802.11bf \& 6G)}
+
+Looking ahead over the next five to ten years, wireless sensing will slowly blend into the background of everyday buildings:
+
+\begin{itemize}
+\item WiFi 7 and Early 802.11bf Smart Homes (Next 2--4 Years): Newer home mesh routers will begin offering simple built-in features---like 'turn off lights when the room is empty' or 'notify me if someone moves downstairs while I am traveling'---long before full 24-part DensePose enters homes.
+\end{itemize}
+
+\begin{itemize}
+\item Smarter Hospitals and Senior Living (Next 3--6 Years): Nursing homes and home-care kits will combine gentle WiFi sensing with local edge AI chips to catch night-time falls and breathing changes comfortably without cameras or forgotten wristbands.
+\end{itemize}
+
+\begin{itemize}
+\item 6G Networks and ISAC (Next 5--10 Years): Scientists designing 6G (the future mobile network after 5G) talk about ISAC (Integrated Sensing and Communication, meaning one single wireless network simultaneously carries super-fast internet AND senses surrounding movement and obstacles). In smart cities, 6G ISAC could help self-driving cars spot pedestrians around blind corners, guide rescue drones through thick smoke, and assist indoor robots safely.
+\end{itemize}
+
+Whether that future feels comforting or creepy depends entirely on the choices engineers, companies, and governments make right now. Baking clear opt-in consent, visible status lights, local processing, and strong legal protections into 802.11bf and 6G standards early will let society enjoy the life-saving power of radio sensing without giving up human privacy.
+
+\subsection{Quick Frequently Asked Questions (FAQ) for Beginners}
+
+\begin{table}[t]
+\centering
+\caption{QUICK FAQ: COMMON BEGINNER QUESTIONS ANSWERED SIMPLY}
+\begin{tabular}{@{}p{2.95cm}p{5.25cm}@{}}
+\toprule
+\textbf{Question} & \textbf{Simple, Honest Answer} \\ \midrule
+Can someone spy on me through my WiFi right now? & Not easily with normal home gear. Real pose mapping needs special multi-antenna setups, custom software, and room training---not a simple phone app. \\ \addlinespace
+Does WiFi-DensePose hurt the human body? & No. It simply listens to the same weak, regulated radio waves your WiFi router already emits every second. \\ \addlinespace
+Can WiFi see my face or what I type on my phone? & No. Everyday WiFi waves are several centimeters wide---way too blurry for faces, eyes, or small screen text. \\ \addlinespace
+Does unplugging the router stop all sensing? & Unplugging your router stops YOUR router from sending waves, though strong signals from neighboring apartments can still pass through thin walls. \\ \addlinespace
+Is WiFi-DensePose completely bad? & No! In elder-care, sleep monitoring, and earthquake rescue, it can save real human lives while protecting dignity better than cameras. \\ \addlinespace
+What is the \#1 danger for everyday people today? & Fake 'WiFi X-ray' scam apps that steal personal data or install malware by exploiting scary viral headlines. \\ \addlinespace
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{CONCEPTUAL 3D VISUALIZER \& FUTURE PRACTICAL WORK}
+
+This paper intentionally focuses on building a complete, honest, and easy-to-understand theoretical foundation for WiFi-DensePose, covering its physical concepts, research history, viral myth checks, four real-world viewpoints, privacy laws, and defensive strategies. No Python code or live laboratory hardware measurements are included in this version. To help beginners and reviewers picture the physics visually, the author built an original, hardware-free interactive Three.js 3D conceptual visualizer. The live simulator and source code are published online at GitHub (https://github.com/pankajj74/wifi-densepose) and hosted interactively at https://pankajj74.github.io/wifi-densepose/.
+
+The three renders below (Figs. 5--7) are conceptual 3D simulation screenshots created by the author purely for visual explanation---they are NOT live hardware captures or experimental benchmark outputs. Real-world hardware experiments and measurements will be added by the author in the next version of this research work.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{pose_walking_3d.png}
+\caption{Conceptual 3D simulation render --- Walking pose with expanding WiFi waves radiating from Tx Router toward the color-coded human figure and reflected ripple rings traveling toward Rx Receiver (hardware-free illustration, not live data).}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{pose_fall_3d.png}
+\caption{Conceptual 3D simulation render --- Fall detection pose illustrating how a sudden downward posture change near the floor could trigger an elderly fall alert ring in a smart-care setting (hardware-free illustration, not live data).}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{pose_privacy_noise_3d.png}
+\caption{Conceptual 3D simulation render --- Privacy Noise Obfuscation mode enabled, adding scattered jittery wave distortion particles and rings around the transmitter to visually explain how noise obscures human pose inference from eavesdroppers (hardware-free illustration, not live data).}
+\end{figure*}
+
+\section{CONCLUSION}
+
+WiFi-DensePose shows how invisible radio waves that already fill our homes, offices, and hospitals can become a surprisingly thoughtful---yet potentially invasive---window into human movement. By reading fine-grained CSI (Channel State Information) across multiple wave lanes instead of just rough signal bars, AI models can learn to map moving human bodies into 24 smooth anatomical regions without needing light or a camera lens.
+
+When viewed honestly, this technology is neither pure magic nor a harmless gadget. Scientific milestones from MIT RF-Pose and Person-in-WiFi to CMU's DensePose From WiFi and the 2025 IEEE 802.11bf standard are genuinely impressive, yet viral claims claiming any phone app or unmodified router delivers instant HD through-wall vision remain misleading. Looking across four real-world groups makes the balance crystal clear: everyday users gain zero-camera convenience but risk silent loss of solitude; doctors gain dignified fall and breathing monitoring but must guard sensitive health data; rescue teams gain life-saving eyes beneath earthquake rubble while society must prevent warrantless surveillance; and hackers or scammers must be countered through both strong signal defenses and honest public awareness against fake 'WiFi X-ray' apps.
+
+Ultimately, walls cannot stop radio waves, and tape cannot cover them. Protecting human privacy in the coming era of IEEE 802.11bf and 6G means combining smart engineering---noise injection, feedback encryption, local edge processing, and clear opt-in switches---with clear legal protections that update frameworks like India's DPDP Act 2023 and the EU GDPR for the neighbor problem. Simple, honest education ensures that as wireless technology grows smarter, everyday people stay informed, calm, and firmly in control of their private space.
+
+\begin{thebibliography}{00}
+\bibitem{ref1} J. Geng, D. Huang, and F. De la Torre, 'DensePose From WiFi,' arXiv preprint arXiv:2301.00250, 2022/2023.
+\bibitem{ref2} IEEE Std 802.11bf-2025, 'IEEE Standard for Information Technology---Telecommunications and Information Exchange Between Systems Local and Metropolitan Area Networks---Specific Requirements---Part 11: Wireless LAN MAC and PHY Specifications---Amendment 4: Enhancements for Wireless LAN Sensing,' 2025.
+\bibitem{ref3} F. Wang, S. Zhou, S. Panev, J. Han, and D. Huang, 'Person-in-WiFi: Fine-grained person perception using WiFi,' in Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV), 2019, pp. 5452--5461.
+\bibitem{ref4} M. Zhao, T. Li, M. A. Alsheikh, Y. Tian, H. Zhao, A. Torralba, and D. Katabi, 'Through-wall human pose estimation using radio signals,' in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), 2018, pp. 7356--7365.
+\bibitem{ref5} R. A. Guler, N. Neverova, and I. Kokkinos, 'DensePose: Dense human pose estimation in the wild,' in Proc. IEEE/CVF CVPR, 2018, pp. 7297--7306.
+\bibitem{ref6} Y. Ma, G. Zhou, and S. Wang, 'WiFi sensing with channel state information: A survey,' ACM Computing Surveys, vol. 52, no. 3, pp. 1--36, 2019.
+\bibitem{ref7} KASTEL Security Research Labs, Karlsruhe Institute of Technology (KIT), 'BFId: Identity inference attacks utilizing beamforming feedback information,' in Proc. ACM CCS, 2025.
+\bibitem{ref8} Open-Source Security Community Reviews, 'Technical audits and verification notes regarding RuView / WiFi-DensePose repository claims,' GitHub \& Hugging Face Correction Notes, 2025/2026.
+\bibitem{ref9} Government of India, 'The Digital Personal Data Protection Act, 2023 (Act No. 22 of 2023),' Ministry of Electronics and Information Technology (MeitY), New Delhi, India, 2023.
+\bibitem{ref10} European Parliament and Council of the European Union, 'Regulation (EU) 2016/679 (General Data Protection Regulation---GDPR),' Official Journal of the European Union, L 119, 2016.
+\bibitem{ref11} D. Halperin, W. Hu, A. Sheth, and D. Wetherall, 'Tool release: Gathering 802.11n traces with channel state information,' ACM SIGCOMM Comput. Commun. Rev., vol. 41, no. 1, p. 53, 2011.
+\bibitem{ref12} S. Sen, B. Radunovic, R. R. Choudhury, and T. Minka, 'You are facing the Mona Lisa: Spot localization using PHY layer information,' in Proc. ACM MobiSys, 2012, pp. 183--196.
+\bibitem{ref13} H. Wang, D. Zhang, J. Ma, Y. Wang, Y. Wang, D. Wu, T. Gu, and B. Xie, 'Human respiration detection with commodity WiFi devices: Do user location and body orientation matter?' in Proc. ACM UbiComp, 2016, pp. 25--36.
+\bibitem{ref14} D. Zhang, H. Wang, and D. Wu, 'Toward centimeter-scale human activity sensing with Wi-Fi signals,' Computer, vol. 50, no. 1, pp. 48--57, 2017.
+\bibitem{ref15} Y. Wang, K. Wu, and L. M. Ni, 'WiFall: Device-free fall detection by wireless networks,' IEEE Trans. Mobile Comput., vol. 16, no. 2, pp. 581--594, 2017.
+\bibitem{ref16} F. Adib and D. Katabi, 'See through walls with WiFi!' in Proc. ACM SIGCOMM, 2013, pp. 75--86.
+\bibitem{ref17} F. Adib, H. Mao, Z. Kabelac, D. Katabi, and R. C. Miller, 'Smart homes that monitor breathing and heart rate,' in Proc. ACM CHI, 2015, pp. 837--846.
+\bibitem{ref18} W. Jiang et al., 'Towards 3D human pose construction using WiFi,' in Proc. ACM MobiCom, 2020, pp. 1--14.
+\bibitem{ref19} Z. Liu, Y. Lin, and Z. Zhang, 'Privacy-preserving WiFi sensing: Threats, defenses, and open challenges,' IEEE Commun. Surveys Tuts., vol. 25, 2023.
+\bibitem{ref20} C. Wu, F. Zhang, Y. Hu, and K. J. R. Liu, 'GaitWay: Monitoring and recognizing gait speed through the walls,' IEEE Trans. Mobile Comput., vol. 20, no. 6, pp. 2186--2199, 2021.
+\bibitem{ref21} F. Restuccia, 'IEEE 802.11bf: Toward ubiquitous Wi-Fi sensing,' arXiv preprint arXiv:2103.14918, 2021.
+\bibitem{ref22} C. Chen, G. Zhou, and Y. Lin, 'Cross-domain WiFi sensing: A survey on generalization challenges,' ACM Trans. Sensor Netw., 2022.
+\bibitem{ref23} R. Hernangomez et al., 'Toward 6G integrated sensing and communication: Standardization and privacy perspectives,' IEEE Wireless Commun., 2023.
+\bibitem{ref24} F. Liu et al., 'Integrated sensing and communications: Toward dual-functional wireless networks for 6G and beyond,' IEEE J. Sel. Areas Commun., vol. 40, no. 6, pp. 1728--1767, 2022.
+\bibitem{ref25} Y. Xie, Z. Li, and M. Li, 'Precise power delay profiling with commodity Wi-Fi,' IEEE Trans. Mobile Comput., vol. 18, no. 6, pp. 1342--1355, 2019.
+\bibitem{ref26} M. Cominelli, F. Gringoli, and F. Restuccia, 'Exposing the CSI: A systematic investigation of CSI-based Wi-Fi sensing capabilities and security risks,' IEEE Trans. Mobile Comput., 2023.
+\end{thebibliography}
+
+\end{document}
