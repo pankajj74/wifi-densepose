@@ -3,206 +3,416 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>WiFi-DensePose 3D Conceptual Simulator — Pankaj Ahirwar</title>
+<title>Full-House WiFi-DensePose 3D Conceptual Simulator — Pankaj Ahirwar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
 <style>
+  :root {
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --accent-border: rgba(56, 189, 248, 0.36);
+    --bg-panel: rgba(9, 15, 28, 0.78);
+    --text-main: #eef5ff;
+    --text-muted: #93a7c4;
+    --danger: #ef4444;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+  }
+  body.pov-hacker {
+    --accent: #ef4444;
+    --accent-soft: rgba(239, 68, 68, 0.18);
+    --accent-border: rgba(239, 68, 68, 0.45);
+    --bg-panel: rgba(20, 8, 12, 0.82);
+  }
+  body.pov-medical {
+    --accent: #14b8a6;
+    --accent-soft: rgba(20, 184, 166, 0.18);
+    --accent-border: rgba(20, 184, 166, 0.45);
+    --bg-panel: rgba(7, 20, 22, 0.80);
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
-    background: #070b14; color: #e6eefc;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: #060a12; color: var(--text-main);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   #canvas-container { width: 100%; height: 100%; position: fixed; inset: 0; }
 
-  .hud-left {
-    position: fixed; top: 18px; left: 20px; z-index: 10;
-    background: rgba(10, 18, 34, 0.72);
-    border: 1px solid rgba(56, 189, 248, 0.30);
-    border-radius: 12px; padding: 13px 16px;
-    backdrop-filter: blur(10px); max-width: 340px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
-  }
-  .hud-title {
-    font-size: 16px; font-weight: 700; letter-spacing: 0.2px;
-    color: #f0f7ff; margin-bottom: 4px;
-  }
-  .hud-sub {
-    font-size: 11.5px; color: #7dd3fc; font-weight: 600;
-    letter-spacing: 0.25px; margin-bottom: 6px;
-  }
-  .hud-meta {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    font-size: 11px; color: #9db0cc;
-  }
-  .badge {
-    display: inline-block; padding: 2px 8px; border-radius: 999px;
-    font-size: 11px; font-weight: 600;
-    background: rgba(56, 189, 248, 0.16); color: #bae6fd;
-    border: 1px solid rgba(56, 189, 248, 0.35);
-  }
-  .badge.noise-on {
-    background: rgba(249, 115, 22, 0.22); color: #fed7aa;
-    border-color: rgba(251, 146, 60, 0.65);
+  .glass {
+    background: var(--bg-panel);
+    border: 1px solid var(--accent-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.48);
+    transition: border-color 0.25s ease, background 0.25s ease;
   }
 
+  /* Top-Left Brand + POV Switcher */
+  .hud-top-left {
+    position: fixed; top: 14px; left: 14px; z-index: 20;
+    border-radius: 14px; padding: 12px 14px; max-width: 345px;
+  }
+  .brand-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; color: #f4f8ff; }
+  .brand-sub {
+    font-size: 10.5px; color: var(--accent); font-weight: 600;
+    margin-top: 2px; margin-bottom: 9px;
+    font-family: "JetBrains Mono", monospace;
+  }
+  .pov-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+  }
+  .pov-btn {
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    background: rgba(15, 23, 42, 0.7); color: #b8c9e0;
+    padding: 6px 6px; border-radius: 8px; font-size: 10.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.18s ease; text-align: center;
+  }
+  .pov-btn:hover { border-color: var(--accent); color: #fff; }
+  .pov-btn.active {
+    background: var(--accent-soft); border-color: var(--accent); color: #fff;
+    box-shadow: 0 0 12px var(--accent-soft);
+  }
+  .status-row {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-top: 8px; font-size: 10px; color: var(--text-muted);
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 999px; font-weight: 600;
+    font-family: "JetBrains Mono", monospace; font-size: 9.8px;
+    background: var(--accent-soft); border: 1px solid var(--accent-border); color: #e8f3ff;
+  }
+  .pill.amber { background: rgba(245, 158, 11, 0.2); border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+  .pill.red { background: rgba(239, 68, 68, 0.24); border-color: rgba(248, 113, 113, 0.65); color: #fecaca; }
+
+  /* Camera Presets Bar (Bottom-Left on Desktop) */
+  .cam-bar {
+    position: fixed; bottom: 44px; left: 50%; transform: translateX(-50%);
+    z-index: 18; display: flex; gap: 5px; padding: 5px 7px; border-radius: 12px;
+    flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px);
+  }
+  .cam-btn {
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(15, 23, 42, 0.68); color: #c7d6ea;
+    padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 500;
+    cursor: pointer; transition: all 0.16s ease; white-space: nowrap;
+  }
+  .cam-btn:hover { border-color: var(--accent); color: #fff; }
+  .cam-btn.active { background: var(--accent-soft); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+  /* Right Collapsible Control & Telemetry Panel */
   .hud-right {
-    position: fixed; top: 18px; right: 20px; z-index: 10;
-    display: flex; flex-direction: column; gap: 9px; align-items: flex-end;
+    position: fixed; top: 14px; right: 14px; z-index: 20;
+    width: 280px; border-radius: 14px; overflow: hidden;
+    max-height: calc(100vh - 82px); display: flex; flex-direction: column;
   }
-  .control-card {
-    background: rgba(10, 18, 34, 0.76);
-    border: 1px solid rgba(56, 189, 248, 0.30);
-    border-radius: 12px; padding: 11px 13px;
-    backdrop-filter: blur(10px); min-width: 235px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 13px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    cursor: pointer; user-select: none;
   }
-  .control-label {
-    display: block; font-size: 10.5px; text-transform: uppercase;
-    letter-spacing: 0.9px; color: #8da6c8; margin-bottom: 6px; font-weight: 600;
-  }
-  select {
-    width: 100%; padding: 8px 10px; border-radius: 8px;
-    border: 1px solid rgba(56, 189, 248, 0.42);
-    background: #0d1629; color: #f0f6ff; font-size: 13px; font-weight: 500;
-    outline: none; cursor: pointer;
-  }
-  select:hover, select:focus { border-color: #38bdf8; }
+  .panel-header span { font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--accent); }
+  .collapse-icon { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--text-muted); }
+  .panel-body { padding: 11px 13px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+  .hud-right.collapsed .panel-body { display: none; }
 
-  .toggle-btn {
-    width: 100%; padding: 9px 12px; border-radius: 8px; margin-top: 9px;
-    border: 1px solid rgba(148, 163, 184, 0.35);
-    background: rgba(20, 32, 56, 0.85); color: #dce8fa;
-    font-size: 12.5px; font-weight: 600; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    transition: all 0.18s ease;
+  .sec-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--text-muted); font-weight: 600; margin-bottom: 4px;
   }
-  .toggle-btn:hover { border-color: #38bdf8; background: rgba(28, 46, 80, 0.92); }
-  .toggle-btn.active {
-    border-color: #fb923c;
-    background: rgba(194, 65, 12, 0.38);
-    color: #ffedd5;
-    box-shadow: 0 0 18px rgba(249, 115, 22, 0.35);
+  .pose-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .action-btn {
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 25, 44, 0.8); color: #d6e4f7;
+    padding: 7px 8px; border-radius: 8px; font-size: 11px; font-weight: 500;
+    cursor: pointer; transition: all 0.16s ease; text-align: center; width: 100%;
   }
-  .dot {
-    width: 8px; height: 8px; border-radius: 50%; background: #64748b;
+  .action-btn:hover { border-color: var(--accent); color: #fff; }
+  .action-btn.active { background: var(--accent-soft); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .action-btn.danger {
+    background: rgba(185, 28, 28, 0.26); border-color: rgba(248, 113, 113, 0.55);
+    color: #fecaca; font-weight: 600;
   }
-  .toggle-btn.active .dot {
-    background: #fb923c; box-shadow: 0 0 8px #fb923c;
+  .action-btn.danger:hover { background: rgba(220, 38, 38, 0.42); color: #fff; }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 9px; border-radius: 9px;
+    background: rgba(15, 25, 44, 0.65); border: 1px solid rgba(148, 163, 184, 0.2);
+    cursor: pointer; font-size: 11.2px; color: #dbeafe;
+  }
+  .toggle-row.on { border-color: #fb923c; background: rgba(194, 65, 12, 0.24); color: #ffedd5; }
+  .toggle-row.bleed-on { border-color: #f43f5e; background: rgba(190, 18, 60, 0.22); color: #ffe4e6; }
+  .switch-dot {
+    width: 28px; height: 15px; border-radius: 999px; background: #334155;
+    position: relative; flex-shrink: 0; transition: background 0.18s ease;
+  }
+  .switch-dot::after {
+    content: ""; position: absolute; width: 11px; height: 11px; border-radius: 50%;
+    top: 2px; left: 2px; background: #cbd5e1; transition: transform 0.18s ease;
+  }
+  .toggle-row.on .switch-dot { background: #f97316; }
+  .toggle-row.on .switch-dot::after { transform: translateX(13px); background: #fff; }
+  .toggle-row.bleed-on .switch-dot { background: #f43f5e; }
+  .toggle-row.bleed-on .switch-dot::after { transform: translateX(13px); background: #fff; }
+
+  /* Hacker Timeline Box */
+  .timeline-box {
+    background: rgba(12, 6, 9, 0.85); border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 9px; padding: 8px 9px;
+    font-family: "JetBrains Mono", monospace; font-size: 10px;
+  }
+  .tl-item {
+    padding: 3.5px 0; border-bottom: 1px dashed rgba(248, 113, 113, 0.18);
+    color: #fecaca; display: flex; justify-content: space-between; gap: 6px;
+  }
+  .tl-item:last-child { border-bottom: none; }
+  .tl-time { color: #f87171; flex-shrink: 0; }
+  .tl-scrambled { color: #fdba74; font-style: italic; }
+
+  /* Medical Vitals Box */
+  .vitals-box {
+    background: rgba(5, 18, 20, 0.88); border: 1px solid rgba(20, 184, 166, 0.4);
+    border-radius: 9px; padding: 8px 9px;
+  }
+  .vitals-nums {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;
+    font-family: "JetBrains Mono", monospace;
+  }
+  .vital-card {
+    background: rgba(15, 36, 38, 0.72); border-radius: 7px; padding: 5px 7px;
+    border: 1px solid rgba(20, 184, 166, 0.25);
+  }
+  .vital-lbl { font-size: 9px; color: #5eead4; text-transform: uppercase; letter-spacing: 0.6px; }
+  .vital-val { font-size: 16px; font-weight: 700; color: #f0fdfa; line-height: 1.25; }
+  .vital-val.alert { color: #f87171; }
+  #vitals-canvas {
+    width: 100%; height: 92px; display: block;
+    background: #041013; border-radius: 6px; border: 1px solid rgba(20, 184, 166, 0.25);
+  }
+  .timer-row {
+    margin-top: 6px; font-family: "JetBrains Mono", monospace; font-size: 10.5px;
+    color: #fca5a5; text-align: center; font-weight: 600;
   }
 
-  .legend {
-    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;
-    font-size: 10px; color: #9ab0ce;
+  /* Emergency Toast Notification */
+  .toast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-120px);
+    z-index: 40; padding: 10px 16px; border-radius: 11px;
+    background: rgba(127, 29, 29, 0.94); border: 1px solid #f87171;
+    color: #fff; font-size: 12px; font-weight: 700;
+    box-shadow: 0 12px 35px rgba(220, 38, 38, 0.45);
+    display: flex; align-items: center; gap: 8px;
+    transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    pointer-events: none; max-width: calc(100vw - 32px); text-align: center;
   }
-  .leg-item { display: flex; align-items: center; gap: 4px; }
-  .leg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
 
+  /* Bottom Attribution Badge */
   .hud-bottom {
-    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-    z-index: 10; font-size: 11px; color: #8ea4c4;
-    background: rgba(8, 14, 28, 0.65);
-    border: 1px solid rgba(56, 189, 248, 0.18);
-    padding: 6px 14px; border-radius: 999px;
-    backdrop-filter: blur(8px); white-space: nowrap;
+    position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 15; font-size: 10.3px; color: #9db0ca;
+    padding: 4.5px 12px; border-radius: 999px; white-space: nowrap;
+    max-width: calc(100vw - 20px); overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .legend { display: flex; gap: 8px; flex-wrap: wrap; font-size: 9.8px; color: var(--text-muted); margin-top: 4px; }
+  .leg { display: inline-flex; align-items: center; gap: 3px; }
+  .ldot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+  @media (max-width: 720px) {
+    .hud-top-left { max-width: 240px; padding: 9px 10px; }
+    .hud-right { width: 235px; }
+    .cam-bar { bottom: 38px; }
+    .cam-btn { padding: 4px 7px; font-size: 10px; }
   }
 </style>
 </head>
-<body>
+<body class="pov-normal">
 <div id="canvas-container"></div>
 
-<div class="hud-left">
-  <div class="hud-title">WiFi-DensePose 3D Visualizer</div>
-  <div class="hud-sub">Conceptual 3D Simulation — Hardware-Free Model</div>
-  <div class="hud-meta">
-    <span>Pose: <span id="pose-badge" class="badge">Walking</span></span>
-    <span id="noise-badge" class="badge" style="display:none;">Privacy Noise: ON</span>
+<div id="emergencyToast" class="toast">
+  <span id="toastText">FALL DETECTED — Washroom | Zero Camera Used | Heart Rate Spike</span>
+</div>
+
+<!-- Top-Left Title & Multi-POV Switcher -->
+<div class="hud-top-left glass">
+  <div class="brand-title">Full-House WiFi-DensePose 3D</div>
+  <div class="brand-sub">Conceptual Simulation • Hardware-Free</div>
+  <div class="pov-tabs">
+    <button class="pov-btn active" data-pov="normal" type="button">Normal POV</button>
+    <button class="pov-btn" data-pov="hacker" type="button">Hacker POV</button>
+    <button class="pov-btn" data-pov="medical" type="button">Medical POV</button>
+  </div>
+  <div class="status-row">
+    <span id="roomPill" class="pill">Living Room</span>
+    <span id="posePill" class="pill">Standing</span>
+    <span id="noisePill" class="pill amber" style="display:none;">Noise: ON</span>
   </div>
   <div class="legend">
-    <span class="leg-item"><span class="leg-dot" style="background:#f59e0b"></span>Head</span>
-    <span class="leg-item"><span class="leg-dot" style="background:#38bdf8"></span>Torso</span>
-    <span class="leg-item"><span class="leg-dot" style="background:#10b981"></span>Arms</span>
-    <span class="leg-item"><span class="leg-dot" style="background:#a78bfa"></span>Legs</span>
+    <span class="leg"><span class="ldot" style="background:#f59e0b"></span>Head</span>
+    <span class="leg"><span class="ldot" style="background:#38bdf8"></span>Torso</span>
+    <span class="leg"><span class="ldot" style="background:#10b981"></span>Arms</span>
+    <span class="leg"><span class="ldot" style="background:#a78bfa"></span>Legs</span>
   </div>
 </div>
 
-<div class="hud-right">
-  <div class="control-card">
-    <label class="control-label" for="poseSelect">Select Human Pose</label>
-    <select id="poseSelect">
-      <option value="empty">Empty Room (Waves Only)</option>
-      <option value="standing">Standing</option>
-      <option value="walking" selected>Walking (Animated)</option>
-      <option value="falling">Falling (Fall Detection)</option>
-      <option value="sleeping">Sleeping / Breathing</option>
-    </select>
-    <button id="noiseBtn" class="toggle-btn" type="button">
-      <span class="dot"></span>
-      Privacy Noise Obfuscation
-    </button>
+<!-- Right Collapsible Controls & Live POV Panels -->
+<div id="rightPanel" class="hud-right glass">
+  <div id="panelHeader" class="panel-header">
+    <span id="panelTitle">Home Controls &amp; Poses</span>
+    <span id="collapseIcon" class="collapse-icon">−</span>
+  </div>
+  <div class="panel-body">
+    <div>
+      <div class="sec-label">Room &amp; Activity Pose</div>
+      <div class="pose-grid">
+        <button class="action-btn active" data-pose="living" type="button">Living: Relax</button>
+        <button class="action-btn" data-pose="bedroom" type="button">Bedroom: Sleep</button>
+        <button class="action-btn" data-pose="kitchen" type="button">Kitchen: Cook</button>
+        <button class="action-btn" data-pose="washroom" type="button">Washroom: Fall</button>
+      </div>
+    </div>
+
+    <!-- Defense & Neighbor Toggles -->
+    <div id="noiseToggle" class="toggle-row">
+      <span id="noiseToggleText">Privacy Noise Shield</span>
+      <span class="switch-dot"></span>
+    </div>
+    <div id="bleedToggle" class="toggle-row">
+      <span>Neighbor Wall RF Bleed</span>
+      <span class="switch-dot"></span>
+    </div>
+
+    <!-- Hacker / Red-Team Timeline -->
+    <div id="hackerSection" style="display:none;">
+      <div class="sec-label" style="color:#f87171;">Passive CSI Inferred Timeline</div>
+      <div id="timelineBox" class="timeline-box"></div>
+    </div>
+
+    <!-- Medical / Healthcare Live Vitals -->
+    <div id="medicalSection" style="display:none;">
+      <div class="sec-label" style="color:#5eead4;">Simulated Live Vitals (No Wearable)</div>
+      <div class="vitals-box">
+        <div class="vitals-nums">
+          <div class="vital-card">
+            <div class="vital-lbl">Heart Rate</div>
+            <div id="bpmVal" class="vital-val">72 <span style="font-size:10px;font-weight:500;">BPM</span></div>
+          </div>
+          <div class="vital-card">
+            <div class="vital-lbl">Breathing</div>
+            <div id="rpmVal" class="vital-val">15 <span style="font-size:10px;font-weight:500;">RPM</span></div>
+          </div>
+        </div>
+        <canvas id="vitals-canvas" width="248" height="92"></canvas>
+        <div id="timerRow" class="timer-row" style="display:none;">Alert Response Timer: 00:00</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr;gap:5px;margin-top:6px;">
+        <button id="triggerFallBtn" class="action-btn danger" type="button">Trigger Washroom Fall Emergency</button>
+        <button id="apneaBtn" class="action-btn" type="button">Toggle Sleep Apnea Pause (Bedroom)</button>
+      </div>
+    </div>
   </div>
 </div>
 
-<div class="hud-bottom">
-  Drag to orbit • Scroll to zoom • Conceptual illustration by Pankaj Ahirwar (not live hardware data)
+<!-- Camera Preset Bar -->
+<div class="cam-bar glass">
+  <button class="cam-btn active" data-cam="overview" type="button">Full House</button>
+  <button class="cam-btn" data-cam="living" type="button">Living Room</button>
+  <button class="cam-btn" data-cam="bedroom" type="button">Bedroom</button>
+  <button class="cam-btn" data-cam="kitchen" type="button">Kitchen</button>
+  <button class="cam-btn" data-cam="washroom" type="button">Washroom</button>
+</div>
+
+<div class="hud-bottom glass">
+  Conceptual 3D Simulation by Pankaj Ahirwar • Hardware-Free Visual Model (Not Live Hardware Data)
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function () {
-  const container = document.getElementById("canvas-container");
-  const poseSelect = document.getElementById("poseSelect");
-  const noiseBtn = document.getElementById("noiseBtn");
-  const poseBadge = document.getElementById("pose-badge");
-  const noiseBadge = document.getElementById("noise-badge");
+  "use strict";
 
-  const POSE_LABELS = {
-    empty: "Empty Room",
-    standing: "Standing",
-    walking: "Walking",
-    falling: "Falling (Alert)",
-    sleeping: "Sleeping / Breathing"
+  // State
+  let currentPOV = "normal";     // normal | hacker | medical
+  let currentPose = "living";    // living | bedroom | kitchen | washroom
+  let noiseOn = false;
+  let bleedOn = false;
+  let apneaOn = false;
+  let fallStartTime = null;
+  let toastTimeout = null;
+
+  const timeline = [];
+  const POSE_META = {
+    living:   { room: "Living Room", pose: "Standing / Relaxing", target: { x: -3.1, z: 2.2 },  bpm: 72,  rpm: 15 },
+    bedroom:  { room: "Bedroom",     pose: "Sleeping / Breathing", target: { x: -3.3, z: -2.4 }, bpm: 64,  rpm: 14 },
+    kitchen:  { room: "Kitchen",     pose: "Walking / Cooking",    target: { x: 2.9,  z: 2.1 },  bpm: 94,  rpm: 20 },
+    washroom: { room: "Washroom",    pose: "Slipping / Falling",   target: { x: 3.1,  z: -2.3 }, bpm: 118, rpm: 26 },
   };
 
-  let currentPose = "walking";
-  let noiseEnabled = false;
+  // Camera Presets
+  const CAM_PRESETS = {
+    overview: { theta: 0.56, phi: 0.86, radius: 16.5, tx: -0.2, ty: 0.9, tz: 0.0 },
+    living:   { theta: 0.25, phi: 1.02, radius: 7.4,  tx: -3.0, ty: 1.0, tz: 2.2 },
+    bedroom:  { theta: 2.50, phi: 0.98, radius: 7.6,  tx: -3.0, ty: 0.9, tz: -2.3 },
+    kitchen:  { theta: -0.35, phi: 1.00, radius: 7.6, tx: 3.0,  ty: 1.0, tz: 2.2 },
+    washroom: { theta: -2.35, phi: 0.96, radius: 7.4, tx: 3.1,  ty: 0.8, tz: -2.2 },
+  };
 
-  // Read URL params so screenshots/links can open directly to any state!
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("pose") && POSE_LABELS[params.get("pose")]) {
-    currentPose = params.get("pose");
-    poseSelect.value = currentPose;
-  }
-  if (params.get("noise") === "1" || params.get("noise") === "true") {
-    noiseEnabled = true;
-  }
+  // DOM refs
+  const body = document.body;
+  const roomPill = document.getElementById("roomPill");
+  const posePill = document.getElementById("posePill");
+  const noisePill = document.getElementById("noisePill");
+  const noiseToggle = document.getElementById("noiseToggle");
+  const noiseToggleText = document.getElementById("noiseToggleText");
+  const bleedToggle = document.getElementById("bleedToggle");
+  const hackerSection = document.getElementById("hackerSection");
+  const medicalSection = document.getElementById("medicalSection");
+  const timelineBox = document.getElementById("timelineBox");
+  const bpmVal = document.getElementById("bpmVal");
+  const rpmVal = document.getElementById("rpmVal");
+  const timerRow = document.getElementById("timerRow");
+  const triggerFallBtn = document.getElementById("triggerFallBtn");
+  const apneaBtn = document.getElementById("apneaBtn");
+  const rightPanel = document.getElementById("rightPanel");
+  const panelHeader = document.getElementById("panelHeader");
+  const collapseIcon = document.getElementById("collapseIcon");
+  const panelTitle = document.getElementById("panelTitle");
+  const toastEl = document.getElementById("emergencyToast");
+  const toastText = document.getElementById("toastText");
 
-  // Scene, Camera, Renderer
+  // Three.js Setup
+  const container = document.getElementById("canvas-container");
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x070b14);
-  scene.fog = new THREE.FogExp2(0x070b14, 0.042);
+  scene.background = new THREE.Color(0x060a12);
+  scene.fog = new THREE.FogExp2(0x060a12, 0.026);
 
-  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
-  // Orbit Camera Controls (zero external dependency)
-  let orbitTheta = 0.0;
-  let orbitPhi = 1.18;
-  let orbitRadius = 11.2;
-  const target = new THREE.Vector3(0, 1.35, 0);
+  // Smooth Orbit Controls
+  let curCam = { ...CAM_PRESETS.overview };
+  let tgtCam = { ...CAM_PRESETS.overview };
   let dragging = false, lastX = 0, lastY = 0;
 
-  function updateCamera() {
-    const sinP = Math.sin(orbitPhi);
+  function applyCamera() {
+    const sp = Math.sin(curCam.phi);
     camera.position.set(
-      target.x + orbitRadius * sinP * Math.sin(orbitTheta),
-      target.y + orbitRadius * Math.cos(orbitPhi),
-      target.z + orbitRadius * sinP * Math.cos(orbitTheta)
+      curCam.tx + curCam.radius * sp * Math.sin(curCam.theta),
+      curCam.ty + curCam.radius * Math.cos(curCam.phi),
+      curCam.tz + curCam.radius * sp * Math.cos(curCam.theta)
     );
-    camera.lookAt(target);
+    camera.lookAt(curCam.tx, curCam.ty, curCam.tz);
   }
-  updateCamera();
+  applyCamera();
 
   renderer.domElement.addEventListener("pointerdown", (e) => {
     dragging = true; lastX = e.clientX; lastY = e.clientY;
@@ -210,471 +420,689 @@
   window.addEventListener("pointerup", () => { dragging = false; });
   window.addEventListener("pointermove", (e) => {
     if (!dragging) return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
+    tgtCam.theta -= (e.clientX - lastX) * 0.006;
+    tgtCam.phi = Math.max(0.28, Math.min(1.42, tgtCam.phi - (e.clientY - lastY) * 0.006));
     lastX = e.clientX; lastY = e.clientY;
-    orbitTheta -= dx * 0.0065;
-    orbitPhi = Math.max(0.28, Math.min(1.48, orbitPhi - dy * 0.0065));
-    updateCamera();
   });
   renderer.domElement.addEventListener("wheel", (e) => {
-    orbitRadius = Math.max(5.5, Math.min(20, orbitRadius + e.deltaY * 0.007));
-    updateCamera();
+    tgtCam.radius = Math.max(4.8, Math.min(28, tgtCam.radius + e.deltaY * 0.01));
   }, { passive: true });
 
-  // Lighting
-  scene.add(new THREE.AmbientLight(0x88b4e6, 0.55));
-  const keyLight = new THREE.DirectionalLight(0xdff3ff, 0.9);
-  keyLight.position.set(6, 11, 7);
-  scene.add(keyLight);
-  const rimLight = new THREE.PointLight(0x38bdf8, 1.6, 18);
-  rimLight.position.set(-4.3, 2.2, 0);
-  scene.add(rimLight);
-  const rxLight = new THREE.PointLight(0x10b981, 1.2, 16);
-  rxLight.position.set(4.3, 2.2, 0);
-  scene.add(rxLight);
+  // Lights
+  const ambLight = new THREE.AmbientLight(0x88b0e0, 0.52);
+  scene.add(ambLight);
+  const sunLight = new THREE.DirectionalLight(0xeef6ff, 0.78);
+  sunLight.position.set(9, 16, 10);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(1024, 1024);
+  scene.add(sunLight);
 
-  // Sci-Fi Lab Room Floor Grid + Wireframe Walls
-  const grid = new THREE.GridHelper(16, 24, 0x0ea5e9, 0x132844);
-  grid.position.y = 0;
+  const txLight = new THREE.PointLight(0x38bdf8, 1.5, 14);
+  txLight.position.set(-0.35, 1.9, 0.2);
+  scene.add(txLight);
+
+  const livingSmartLight = new THREE.PointLight(0xfde68a, 0.0, 9);
+  livingSmartLight.position.set(-3.0, 2.55, 2.2);
+  scene.add(livingSmartLight);
+
+  const kitchenSmartLight = new THREE.PointLight(0xfef08a, 0.0, 9);
+  kitchenSmartLight.position.set(3.0, 2.55, 2.2);
+  scene.add(kitchenSmartLight);
+
+  // Subtle Sci-Fi Outer Grid
+  const grid = new THREE.GridHelper(32, 32, 0x0f3b5f, 0x0d1b2e);
+  grid.position.y = -0.02;
   scene.add(grid);
 
-  const floorPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(11.0, 7.2),
-    new THREE.MeshBasicMaterial({ color: 0x0a1628, transparent: true, opacity: 0.65, side: THREE.DoubleSide })
-  );
-  floorPlane.rotation.x = -Math.PI / 2;
-  floorPlane.position.y = -0.01;
-  scene.add(floorPlane);
-
-  const roomBox = new THREE.BoxGeometry(11.0, 4.4, 7.2);
-  const roomEdges = new THREE.EdgesGeometry(roomBox);
-  const roomWire = new THREE.LineSegments(
-    roomEdges,
-    new THREE.LineBasicMaterial({ color: 0x1e4f7a, transparent: true, opacity: 0.55 })
-  );
-  roomWire.position.y = 2.2;
-  scene.add(roomWire);
-
-  // Helper: floating text label sprite
-  function makeLabel(text, bgColor, borderColor, textColor) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 512; canvas.height = 128;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = bgColor;
-    ctx.strokeStyle = borderColor;
-    ctx.lineWidth = 6;
+  // Helper: floating sprite label
+  function makeLabel(text, bg, border, fg = "#f4f8ff", w = 2.4, h = 0.52, fontSize = 36) {
+    const c = document.createElement("canvas");
+    c.width = 512; c.height = 112;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = bg; ctx.strokeStyle = border; ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(14, 18, 484, 92, 20) : ctx.rect(14, 18, 484, 92);
+    if (ctx.roundRect) ctx.roundRect(12, 12, 488, 88, 18); else ctx.rect(12, 12, 488, 88);
     ctx.fill(); ctx.stroke();
-    ctx.fillStyle = textColor;
-    ctx.font = "bold 40px Segoe UI, Arial, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, 256, 65);
-    const tex = new THREE.CanvasTexture(canvas);
-    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-    const spr = new THREE.Sprite(mat);
-    spr.scale.set(2.5, 0.62, 1);
+    ctx.fillStyle = fg; ctx.font = `700 ${fontSize}px Inter, Arial, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, 256, 56);
+    const tex = new THREE.CanvasTexture(c);
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+    spr.scale.set(w, h, 1);
     return spr;
   }
 
-  // Router (Tx) & Receiver (Rx) Builder
-  function buildDevice(xPos, ledColor, labelText, borderHex) {
-    const g = new THREE.Group();
-    g.position.set(xPos, 0, 0);
+  // Materials
+  const wallMat = new THREE.MeshStandardMaterial({
+    color: 0x16243a, transparent: true, opacity: 0.34, roughness: 0.4, metalness: 0.2
+  });
+  const wallEdgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 });
+  const furnMat = new THREE.MeshStandardMaterial({ color: 0x1e2e46, roughness: 0.65, metalness: 0.15 });
+  const furnMatAlt = new THREE.MeshStandardMaterial({ color: 0x263954, roughness: 0.55, metalness: 0.2 });
 
-    // Stand pedestal
-    const stand = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.12, 0.24, 1.35, 16),
-      new THREE.MeshStandardMaterial({ color: 0x1f2d44, metalness: 0.5, roughness: 0.4 })
-    );
-    stand.position.y = 0.675;
-    g.add(stand);
-
-    // Body
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(0.55, 0.22, 0.95),
-      new THREE.MeshStandardMaterial({ color: 0x263752, metalness: 0.6, roughness: 0.35 })
-    );
-    body.position.y = 1.46;
-    g.add(body);
-
-    // Antennas
-    [-0.32, 0, 0.32].forEach((zOff, idx) => {
-      const ant = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.026, 0.032, 0.72, 10),
-        new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.3 })
-      );
-      ant.position.set(0, 1.88, zOff);
-      ant.rotation.x = (idx - 1) * 0.12;
-      g.add(ant);
-      const tip = new THREE.Mesh(
-        new THREE.SphereGeometry(0.045, 10, 10),
-        new THREE.MeshBasicMaterial({ color: ledColor })
-      );
-      tip.position.set(0, 2.23, zOff + Math.sin((idx - 1) * 0.12) * 0.34);
-      g.add(tip);
-    });
-
-    // LED strip
-    const led = new THREE.Mesh(
-      new THREE.BoxGeometry(0.05, 0.04, 0.58),
-      new THREE.MeshBasicMaterial({ color: ledColor })
-    );
-    led.position.set(xPos < 0 ? 0.28 : -0.28, 1.48, 0);
-    g.add(led);
-
-    const lbl = makeLabel(labelText, "rgba(9,18,36,0.88)", borderHex, "#f0f7ff");
-    lbl.position.set(0, 2.75, 0);
-    g.add(lbl);
-
-    scene.add(g);
-    return g;
+  function addWall(x, y, z, w, h, d, matOverride) {
+    const geom = new THREE.BoxGeometry(w, h, d);
+    const mesh = new THREE.Mesh(geom, matOverride || wallMat);
+    mesh.position.set(x, y, z);
+    mesh.receiveShadow = true;
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geom), wallEdgeMat);
+    mesh.add(edges);
+    scene.add(mesh);
+    return mesh;
   }
 
-  buildDevice(-4.3, 0x38bdf8, "Tx: WiFi Router", "#38bdf8");
-  buildDevice(4.3, 0x10b981, "Rx: Receiver", "#10b981");
-
-  // Faint direct LoS line between Tx and Rx
-  const losGeom = new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(-4.0, 1.65, 0),
-    new THREE.Vector3(4.0, 1.65, 0)
-  ]);
-  const losLine = new THREE.Line(
-    losGeom,
-    new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.22, gapSize: 0.18, transparent: true, opacity: 0.35 })
-  );
-  losLine.computeLineDistances();
-  scene.add(losLine);
-
-  // Expanding WiFi Spherical Ripple Waves from Tx
-  const txWaves = [];
-  for (let i = 0; i < 6; i++) {
-    const geom = new THREE.SphereGeometry(1, 28, 20, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.20, Math.PI * 0.60);
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8, transparent: true, opacity: 0.24, wireframe: true, side: THREE.DoubleSide
-    });
-    const m = new THREE.Mesh(geom, mat);
-    m.position.set(-4.15, 1.65, 0);
-    m.rotation.y = Math.PI;
-    m.userData.phase = i / 6;
+  // House Floor Slabs (12 x 9)
+  const roomFloors = [
+    { x: -3, z: 2.25,  w: 6, d: 4.5, col: 0x0e1d33, lbl: "LIVING ROOM", ly: 2.75 },
+    { x: -3, z: -2.25, w: 6, d: 4.5, col: 0x0c192b, lbl: "BEDROOM",     ly: 2.75 },
+    { x: 3,  z: 2.25,  w: 6, d: 4.5, col: 0x102238, lbl: "KITCHEN",     ly: 2.75 },
+    { x: 3,  z: -2.25, w: 6, d: 4.5, col: 0x0b1f29, lbl: "WASHROOM",    ly: 2.75 },
+  ];
+  roomFloors.forEach((r) => {
+    const m = new THREE.Mesh(
+      new THREE.BoxGeometry(r.w - 0.04, 0.08, r.d - 0.04),
+      new THREE.MeshStandardMaterial({ color: r.col, roughness: 0.78, metalness: 0.1 })
+    );
+    m.position.set(r.x, 0.0, r.z);
+    m.receiveShadow = true;
     scene.add(m);
-    txWaves.push(m);
-  }
+    const sp = makeLabel(r.lbl, "rgba(7,14,26,0.78)", "rgba(56,189,248,0.55)", "#e0f2fe", 2.0, 0.44, 34);
+    sp.position.set(r.x, r.ly, r.z);
+    scene.add(sp);
+  });
 
-  // Scattered bounce rings radiating off the human body toward Rx
-  const bounceRings = [];
-  for (let i = 0; i < 4; i++) {
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.55, 0.025, 10, 40),
-      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.42 })
-    );
-    ring.rotation.y = Math.PI / 2;
-    ring.position.set(0.2, 1.45, 0);
-    ring.userData.phase = i / 4;
-    scene.add(ring);
-    bounceRings.push(ring);
-  }
+  // Cutaway Glass Outer & Interior Partition Walls (low cutaway height for clear view)
+  const WH = 2.05;
+  addWall(0, WH / 2, -4.5, 12.1, WH, 0.12);   // back outer wall
+  addWall(-6, WH / 2, 0, 0.12, WH, 9.1);      // left outer wall (shared neighbor wall!)
+  addWall(6, WH / 2, 0, 0.12, WH, 9.1);       // right outer wall
+  addWall(0, 0.42, 4.5, 12.1, 0.84, 0.10);    // front low cutaway lip
 
-  // Minimal Bed / Platform (shown only in Sleeping pose)
-  const bed = new THREE.Mesh(
-    new THREE.BoxGeometry(2.6, 0.36, 1.15),
-    new THREE.MeshStandardMaterial({ color: 0x1e2e4a, transparent: true, opacity: 0.68, roughness: 0.7 })
+  // Interior Drywall Partitions (with doorway openings!)
+  addWall(-1.2, WH / 2, 0, 3.6, WH, 0.10);    // Living/Bedroom divider (doorway gap near x=0)
+  addWall(1.9, WH / 2, 0, 3.2, WH, 0.10);     // Kitchen/Washroom divider
+  addWall(5.3, WH / 2, 0, 1.4, WH, 0.10);
+  addWall(0, WH / 2, -2.55, 0.10, WH, 3.85);  // Bedroom/Washroom center wall
+  addWall(0, WH / 2, 2.75, 0.10, WH, 3.4);    // Living/Kitchen center wall
+
+  // Neighbor Apartment Slab (visible when Neighbor Bleed ON or in Hacker POV)
+  const neighborGroup = new THREE.Group();
+  const nFloor = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 0.06, 9.0),
+    new THREE.MeshBasicMaterial({ color: 0x3b121c, transparent: true, opacity: 0.45 })
   );
-  bed.position.set(0, 0.18, 0);
-  bed.visible = false;
-  scene.add(bed);
-
-  // Fall Alert Ring on Floor (shown only in Falling pose)
-  const fallRing = new THREE.Mesh(
-    new THREE.RingGeometry(1.05, 1.28, 48),
-    new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+  nFloor.position.set(-8.0, 0.0, 0);
+  neighborGroup.add(nFloor);
+  const nBorder = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(3.8, 0.08, 9.0)),
+    new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.65 })
   );
-  fallRing.rotation.x = -Math.PI / 2;
-  fallRing.position.set(0, 0.03, 0);
-  fallRing.visible = false;
-  scene.add(fallRing);
+  nBorder.position.set(-8.0, 0.01, 0);
+  neighborGroup.add(nBorder);
+  const nLbl = makeLabel("NEIGHBOR FLAT (No Consent)", "rgba(55,12,24,0.86)", "#f43f5e", "#ffe4e6", 3.1, 0.56, 28);
+  nLbl.position.set(-8.0, 2.45, 1.6);
+  neighborGroup.add(nLbl);
+  neighborGroup.visible = false;
+  scene.add(neighborGroup);
 
-  // 3D Color-Coded DensePose Human Skeleton
-  const human = new THREE.Group();
-  scene.add(human);
+  // ==================== FURNITURE ====================
+  // Living Room: Sofa, Coffee Table, TV Console
+  const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.42, 0.95), furnMatAlt);
+  sofaBase.position.set(-3.3, 0.25, 3.55); sofaBase.castShadow = true; scene.add(sofaBase);
+  const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.58, 0.24), furnMat);
+  sofaBack.position.set(-3.3, 0.65, 3.92); scene.add(sofaBack);
+  const tableTop = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.10, 0.8), furnMatAlt);
+  tableTop.position.set(-3.3, 0.46, 2.35); scene.add(tableTop);
+  const tvWall = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.15, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0x0b1220, emissive: 0x0ea5e9, emissiveIntensity: 0.14 }));
+  tvWall.position.set(-3.3, 1.15, 0.16); scene.add(tvWall);
 
-  const COLORS = {
-    head: 0xf59e0b,
-    torso: 0x38bdf8,
-    arms: 0x10b981,
-    hands: 0x84cc16,
-    legs: 0xa78bfa,
-    feet: 0xf472b6
-  };
+  // Bedroom: Bed, Pillow, Blanket, Nightstand
+  const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.36, 1.55), furnMat);
+  bedFrame.position.set(-3.35, 0.22, -2.55); scene.add(bedFrame);
+  const mattress = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.18, 1.42),
+    new THREE.MeshStandardMaterial({ color: 0x334e70, roughness: 0.85 }));
+  mattress.position.set(-3.35, 0.48, -2.55); scene.add(mattress);
+  const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.95),
+    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.9 }));
+  pillow.position.set(-4.15, 0.60, -2.55); scene.add(pillow);
+  const nightstand = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.55, 0.6), furnMatAlt);
+  nightstand.position.set(-4.85, 0.30, -3.75); scene.add(nightstand);
 
-  function makeJoint(color, radius = 0.085) {
-    const m = new THREE.Mesh(
-      new THREE.SphereGeometry(radius, 18, 18),
-      new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35, roughness: 0.3 })
+  // Kitchen: Countertop, Sink, Fridge
+  const counterL = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.88, 0.78), furnMatAlt);
+  counterL.position.set(3.1, 0.48, 3.9); scene.add(counterL);
+  const sink = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.06, 0.52),
+    new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.25 }));
+  sink.position.set(2.5, 0.93, 3.9); scene.add(sink);
+  const fridge = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.92, 0.85),
+    new THREE.MeshStandardMaterial({ color: 0x3b4e68, metalness: 0.55, roughness: 0.35 }));
+  fridge.position.set(5.3, 1.0, 3.85); fridge.castShadow = true; scene.add(fridge);
+
+  // Washroom: Vanity Sink, Toilet, Glass Shower Divider
+  const vanity = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.82, 0.58), furnMatAlt);
+  vanity.position.set(1.4, 0.45, -4.05); scene.add(vanity);
+  const toilet = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.72),
+    new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.4 }));
+  toilet.position.set(2.75, 0.30, -3.95); scene.add(toilet);
+  const showerTile = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.06, 2.0),
+    new THREE.MeshStandardMaterial({ color: 0x164e63, roughness: 0.3, metalness: 0.2 }));
+  showerTile.position.set(4.85, 0.06, -3.4); scene.add(showerTile);
+  const showerGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.85, 2.0),
+    new THREE.MeshStandardMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.24, roughness: 0.1 }));
+  showerGlass.position.set(3.82, 0.98, -3.4); scene.add(showerGlass);
+
+  // ==================== DEVICES: Tx, Rx, Eavesdropper ====================
+  function makeWifiNode(x, y, z, color, text, borderHex) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.65),
+      new THREE.MeshStandardMaterial({ color: 0x1f2d44, metalness: 0.6, roughness: 0.35 }));
+    g.add(body);
+    [-0.2, 0.2].forEach((zo) => {
+      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.48, 8),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7 }));
+      ant.position.set(0, 0.32, zo);
+      g.add(ant);
+    });
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12),
+      new THREE.MeshBasicMaterial({ color }));
+    led.position.set(0, 0.14, 0);
+    g.add(led);
+    const lbl = makeLabel(text, "rgba(8,15,28,0.88)", borderHex, "#f0f7ff", 2.05, 0.42, 30);
+    lbl.position.set(0, 0.85, 0);
+    g.add(lbl);
+    scene.add(g);
+    return { group: g, led };
+  }
+
+  const txNode = makeWifiNode(-0.35, 1.45, 0.35, 0x38bdf8, "Tx: Main Router", "#38bdf8");
+  const rxNode = makeWifiNode(-4.95, 1.15, -3.75, 0x10b981, "Rx: Node", "#10b981");
+
+  // External Passive Eavesdropper (Hacker POV only)
+  const hackerGroup = new THREE.Group();
+  const hStand = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 1.3, 10),
+    new THREE.MeshStandardMaterial({ color: 0x3b1219 }));
+  hStand.position.set(-7.6, 0.65, -1.6);
+  hackerGroup.add(hStand);
+  const hDish = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.35, 20, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xef4444, wireframe: true, side: THREE.DoubleSide }));
+  hDish.position.set(-7.35, 1.38, -1.6);
+  hDish.rotation.z = -Math.PI / 2;
+  hackerGroup.add(hDish);
+  const hLbl = makeLabel("PASSIVE EAVESDROPPER\n(No WiFi Password Needed)", "rgba(45,8,14,0.92)", "#ef4444", "#fee2e2", 3.2, 0.60, 24);
+  hLbl.position.set(-7.6, 2.25, -1.6);
+  hackerGroup.add(hLbl);
+  hackerGroup.visible = false;
+  scene.add(hackerGroup);
+
+  // ==================== ANIMATED WIFI WAVES & CSI FLOOR PLANE ====================
+  const waveRings = [];
+  for (let i = 0; i < 6; i++) {
+    const r = new THREE.Mesh(
+      new THREE.TorusGeometry(1.0, 0.032, 10, 64),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.36 })
     );
-    human.add(m);
-    return m;
+    r.rotation.x = Math.PI / 2;
+    r.position.set(-0.35, 1.25, 0.35);
+    r.userData.phase = i / 6;
+    scene.add(r);
+    waveRings.push(r);
   }
 
-  function makeLimb(color, r = 0.055) {
-    const m = new THREE.Mesh(
-      new THREE.CylinderGeometry(r, r, 1, 14),
-      new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25, roughness: 0.35 })
-    );
-    human.add(m);
-    return m;
+  // Volumetric CSI Ripple Floor Sheet
+  const csiGeom = new THREE.PlaneGeometry(11.6, 8.6, 36, 26);
+  csiGeom.rotateX(-Math.PI / 2);
+  const csiMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.14
+  });
+  const csiMesh = new THREE.Mesh(csiGeom, csiMat);
+  csiMesh.position.y = 0.14;
+  scene.add(csiMesh);
+
+  // Privacy Noise Particle Cloud
+  const NOISE_N = 520;
+  const nPos = new Float32Array(NOISE_N * 3);
+  const nBase = new Float32Array(NOISE_N * 3);
+  for (let i = 0; i < NOISE_N; i++) {
+    const x = (Math.random() - 0.5) * 11.2;
+    const y = 0.25 + Math.random() * 2.5;
+    const z = (Math.random() - 0.5) * 8.2;
+    nPos[i * 3] = nBase[i * 3] = x;
+    nPos[i * 3 + 1] = nBase[i * 3 + 1] = y;
+    nPos[i * 3 + 2] = nBase[i * 3 + 2] = z;
   }
-
-  const joints = {
-    head: makeJoint(COLORS.head, 0.19),
-    neck: makeJoint(COLORS.torso, 0.085),
-    chest: makeJoint(COLORS.torso, 0.145),
-    hip: makeJoint(COLORS.torso, 0.135),
-    lShoulder: makeJoint(COLORS.arms, 0.08),
-    rShoulder: makeJoint(COLORS.arms, 0.08),
-    lElbow: makeJoint(COLORS.arms, 0.072),
-    rElbow: makeJoint(COLORS.arms, 0.072),
-    lHand: makeJoint(COLORS.hands, 0.068),
-    rHand: makeJoint(COLORS.hands, 0.068),
-    lHip: makeJoint(COLORS.legs, 0.085),
-    rHip: makeJoint(COLORS.legs, 0.085),
-    lKnee: makeJoint(COLORS.legs, 0.078),
-    rKnee: makeJoint(COLORS.legs, 0.078),
-    lFoot: makeJoint(COLORS.feet, 0.075),
-    rFoot: makeJoint(COLORS.feet, 0.075),
-  };
-
-  const links = [
-    ["neck", "head", COLORS.head, 0.07],
-    ["hip", "chest", COLORS.torso, 0.11],
-    ["chest", "neck", COLORS.torso, 0.095],
-    ["chest", "lShoulder", COLORS.torso, 0.065],
-    ["chest", "rShoulder", COLORS.torso, 0.065],
-    ["lShoulder", "lElbow", COLORS.arms, 0.055],
-    ["lElbow", "lHand", COLORS.arms, 0.048],
-    ["rShoulder", "rElbow", COLORS.arms, 0.055],
-    ["rElbow", "rHand", COLORS.arms, 0.048],
-    ["hip", "lHip", COLORS.torso, 0.065],
-    ["hip", "rHip", COLORS.torso, 0.065],
-    ["lHip", "lKnee", COLORS.legs, 0.065],
-    ["lKnee", "lFoot", COLORS.legs, 0.052],
-    ["rHip", "rKnee", COLORS.legs, 0.065],
-    ["rKnee", "rFoot", COLORS.legs, 0.052],
-  ].map(([a, b, col, r]) => ({ a, b, mesh: makeLimb(col, r) }));
-
-  const upVec = new THREE.Vector3(0, 1, 0);
-  const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpDir = new THREE.Vector3();
-
-  function setJoint(name, x, y, z) {
-    joints[name].position.set(x, y, z);
-  }
-
-  function updateLimbs() {
-    for (const l of links) {
-      tmpA.copy(joints[l.a].position);
-      tmpB.copy(joints[l.b].position);
-      tmpDir.subVectors(tmpB, tmpA);
-      const len = Math.max(0.001, tmpDir.length());
-      l.mesh.position.copy(tmpA).addScaledVector(tmpDir, 0.5);
-      l.mesh.scale.set(1, len, 1);
-      l.mesh.quaternion.setFromUnitVectors(upVec, tmpDir.normalize());
-    }
-  }
-
-  // Privacy Noise Obfuscation Cloud (scattered jittery wave particles)
-  const NOISE_COUNT = 520;
-  const noisePos = new Float32Array(NOISE_COUNT * 3);
-  const noiseBase = new Float32Array(NOISE_COUNT * 3);
-  for (let i = 0; i < NOISE_COUNT; i++) {
-    const x = -4.2 + Math.random() * 8.4;
-    const y = 0.2 + Math.random() * 3.4;
-    const z = (Math.random() - 0.5) * 4.8;
-    noisePos[i * 3] = noiseBase[i * 3] = x;
-    noisePos[i * 3 + 1] = noiseBase[i * 3 + 1] = y;
-    noisePos[i * 3 + 2] = noiseBase[i * 3 + 2] = z;
-  }
-  const noiseGeom = new THREE.BufferGeometry();
-  noiseGeom.setAttribute("position", new THREE.BufferAttribute(noisePos, 3));
+  const nGeom = new THREE.BufferGeometry();
+  nGeom.setAttribute("position", new THREE.BufferAttribute(nPos, 3));
   const noiseCloud = new THREE.Points(
-    noiseGeom,
-    new THREE.PointsMaterial({ color: 0xf97316, size: 0.14, transparent: true, opacity: 0.85 })
+    nGeom,
+    new THREE.PointsMaterial({ color: 0xf97316, size: 0.13, transparent: true, opacity: 0.85 })
   );
   noiseCloud.visible = false;
   scene.add(noiseCloud);
 
-  // Jittery noise rings around Tx router
-  const noiseRings = [];
-  for (let i = 0; i < 4; i++) {
-    const r = new THREE.Mesh(
-      new THREE.TorusGeometry(0.65 + i * 0.45, 0.032, 8, 36),
-      new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.55, wireframe: true })
+  // Fall Alert Ring (Washroom floor)
+  const fallRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.95, 1.18, 48),
+    new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.8, side: THREE.DoubleSide })
+  );
+  fallRing.rotation.x = -Math.PI / 2;
+  fallRing.position.set(3.1, 0.09, -2.3);
+  fallRing.visible = false;
+  scene.add(fallRing);
+
+  // ==================== 24-REGION COLOR-CODED 3D HUMAN ====================
+  const human = new THREE.Group();
+  human.position.set(-3.1, 0, 2.2);
+  scene.add(human);
+
+  const H_COL = { head: 0xf59e0b, torso: 0x38bdf8, arms: 0x10b981, hands: 0x84cc16, legs: 0xa78bfa, feet: 0xf472b6 };
+  function mkJoint(col, rad = 0.075) {
+    const m = new THREE.Mesh(
+      new THREE.SphereGeometry(rad, 14, 14),
+      new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35, roughness: 0.3 })
     );
-    r.position.set(-3.8 + i * 0.9, 1.65, 0);
-    r.visible = false;
-    scene.add(r);
-    noiseRings.push(r);
+    human.add(m); return m;
+  }
+  function mkLimb(col, rad = 0.048) {
+    const m = new THREE.Mesh(
+      new THREE.CylinderGeometry(rad, rad, 1, 10),
+      new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.22, roughness: 0.35 })
+    );
+    human.add(m); return m;
   }
 
-  function syncUI() {
-    poseBadge.textContent = POSE_LABELS[currentPose];
-    noiseBtn.classList.toggle("active", noiseEnabled);
-    noiseBadge.style.display = noiseEnabled ? "inline-block" : "none";
-    noiseBadge.classList.toggle("noise-on", noiseEnabled);
-    human.visible = currentPose !== "empty";
-    bed.visible = currentPose === "sleeping";
-    fallRing.visible = currentPose === "falling";
-    noiseCloud.visible = noiseEnabled;
-    noiseRings.forEach((r) => { r.visible = noiseEnabled; });
-    human.rotation.set(0, 0, 0);
-    human.position.set(0, 0, 0);
+  const J = {
+    head: mkJoint(H_COL.head, 0.16), neck: mkJoint(H_COL.torso, 0.07),
+    chest: mkJoint(H_COL.torso, 0.125), hip: mkJoint(H_COL.torso, 0.115),
+    lSh: mkJoint(H_COL.arms, 0.068), rSh: mkJoint(H_COL.arms, 0.068),
+    lEl: mkJoint(H_COL.arms, 0.06),  rEl: mkJoint(H_COL.arms, 0.06),
+    lHa: mkJoint(H_COL.hands, 0.056), rHa: mkJoint(H_COL.hands, 0.056),
+    lHp: mkJoint(H_COL.legs, 0.072), rHp: mkJoint(H_COL.legs, 0.072),
+    lKn: mkJoint(H_COL.legs, 0.064), rKn: mkJoint(H_COL.legs, 0.064),
+    lFt: mkJoint(H_COL.feet, 0.06),  rFt: mkJoint(H_COL.feet, 0.06),
+  };
+
+  const LIMBS = [
+    ["neck", "head", H_COL.head, 0.055],
+    ["hip", "chest", H_COL.torso, 0.095],
+    ["chest", "neck", H_COL.torso, 0.08],
+    ["chest", "lSh", H_COL.torso, 0.055],
+    ["chest", "rSh", H_COL.torso, 0.055],
+    ["lSh", "lEl", H_COL.arms, 0.048],
+    ["lEl", "lHa", H_COL.arms, 0.042],
+    ["rSh", "rEl", H_COL.arms, 0.048],
+    ["rEl", "rHa", H_COL.arms, 0.042],
+    ["hip", "lHp", H_COL.torso, 0.055],
+    ["hip", "rHp", H_COL.torso, 0.055],
+    ["lHp", "lKn", H_COL.legs, 0.056],
+    ["lKn", "lFt", H_COL.legs, 0.046],
+    ["rHp", "rKn", H_COL.legs, 0.056],
+    ["rKn", "rFt", H_COL.legs, 0.046],
+  ].map(([a, b, c, r]) => ({ a, b, mesh: mkLimb(c, r) }));
+
+  const up = new THREE.Vector3(0, 1, 0);
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vD = new THREE.Vector3();
+  function setJ(k, x, y, z) { J[k].position.set(x, y, z); }
+  function updateLimbs() {
+    for (const l of LIMBS) {
+      vA.copy(J[l.a].position); vB.copy(J[l.b].position);
+      vD.subVectors(vB, vA);
+      const len = Math.max(0.001, vD.length());
+      l.mesh.position.copy(vA).addScaledVector(vD, 0.5);
+      l.mesh.scale.set(1, len, 1);
+      l.mesh.quaternion.setFromUnitVectors(up, vD.normalize());
+    }
   }
+
+  // Timeline helper (Hacker POV)
+  function nowStamp() {
+    const d = new Date();
+    return d.toTimeString().slice(0, 8);
+  }
+  function pushTimeline(msg) {
+    timeline.unshift({ t: nowStamp(), msg });
+    if (timeline.length > 5) timeline.pop();
+    renderTimeline();
+  }
+  function renderTimeline() {
+    if (noiseOn) {
+      timelineBox.innerHTML =
+        `<div class="tl-item"><span class="tl-time">${nowStamp()}</span><span class="tl-scrambled">[SCRAMBLED — CSI NOISE]</span></div>` +
+        `<div class="tl-item"><span class="tl-time">--:--:--</span><span class="tl-scrambled">Pose confidence: LOW</span></div>` +
+        `<div class="tl-item"><span class="tl-time">--:--:--</span><span class="tl-scrambled">Room inference: UNRELIABLE</span></div>`;
+      return;
+    }
+    timelineBox.innerHTML = timeline
+      .map((it) => `<div class="tl-item"><span class="tl-time">${it.t}</span><span>${it.msg}</span></div>`)
+      .join("");
+  }
+
+  function showToast(msg) {
+    toastText.textContent = msg;
+    toastEl.classList.add("show");
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toastEl.classList.remove("show"), 5200);
+  }
+
+  // Sync POV / UI
+  function syncUI() {
+    body.className = `pov-${currentPOV}`;
+    document.querySelectorAll(".pov-btn").forEach((b) => b.classList.toggle("active", b.dataset.pov === currentPOV));
+    document.querySelectorAll(".action-btn[data-pose]").forEach((b) => b.classList.toggle("active", b.dataset.pose === currentPose));
+
+    const meta = POSE_META[currentPose];
+    roomPill.textContent = meta.room;
+    posePill.textContent = apneaOn && currentPose === "bedroom" ? "Sleep Apnea Pause" : meta.pose;
+    posePill.classList.toggle("red", currentPose === "washroom" || (apneaOn && currentPose === "bedroom"));
+    noisePill.style.display = noiseOn ? "inline-flex" : "none";
+
+    noiseToggle.classList.toggle("on", noiseOn);
+    noiseToggleText.textContent = currentPOV === "hacker" ? "When Privacy Noise = ON" : "Privacy Noise Shield";
+    bleedToggle.classList.toggle("bleed-on", bleedOn);
+
+    hackerSection.style.display = currentPOV === "hacker" ? "block" : "none";
+    medicalSection.style.display = currentPOV === "medical" ? "block" : "none";
+    panelTitle.textContent =
+      currentPOV === "hacker" ? "Red-Team Threat View" :
+      currentPOV === "medical" ? "Clinical Monitor" : "Home Controls & Poses";
+
+    // Scene mood lighting per POV
+    const isH = currentPOV === "hacker", isM = currentPOV === "medical";
+    scene.background.setHex(isH ? 0x120609 : isM ? 0x051315 : 0x060a12);
+    scene.fog.color.copy(scene.background);
+    wallEdgeMat.color.setHex(noiseOn ? 0xf97316 : isH ? 0xef4444 : isM ? 0x14b8a6 : 0x38bdf8);
+    txLight.color.setHex(noiseOn ? 0xf97316 : isH ? 0xef4444 : isM ? 0x14b8a6 : 0x38bdf8);
+    csiMat.color.setHex(noiseOn ? 0xf97316 : isH ? 0xef4444 : isM ? 0x14b8a6 : 0x38bdf8);
+    txNode.led.material.color.setHex(noiseOn ? 0xf97316 : isH ? 0xef4444 : 0x38bdf8);
+
+    hackerGroup.visible = isH;
+    neighborGroup.visible = bleedOn || isH;
+    noiseCloud.visible = noiseOn;
+    fallRing.visible = currentPose === "washroom";
+
+    // Smart lights in Normal POV
+    livingSmartLight.intensity = currentPose === "living" ? 1.8 : 0.0;
+    kitchenSmartLight.intensity = currentPose === "kitchen" ? 1.8 : 0.0;
+
+    renderTimeline();
+  }
+
+  function setPose(poseKey, triggerAlert = false) {
+    currentPose = poseKey;
+    if (poseKey !== "bedroom") apneaOn = false;
+    apneaBtn.classList.toggle("active", apneaOn);
+
+    if (poseKey === "washroom") {
+      fallStartTime = Date.now();
+      timerRow.style.display = "block";
+      pushTimeline("ALERT: Washroom Fall Detected");
+      if (triggerAlert || currentPOV === "medical") {
+        showToast("FALL DETECTED — Washroom | Zero Camera Used | Heart Rate Spike");
+      }
+    } else {
+      fallStartTime = null;
+      timerRow.style.display = "none";
+      pushTimeline(`Room Occupied: ${POSE_META[poseKey].room}`);
+    }
+    syncUI();
+  }
+
+  // Event Bindings
+  document.querySelectorAll(".pov-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentPOV = btn.dataset.pov;
+      syncUI();
+    });
+  });
+
+  document.querySelectorAll(".action-btn[data-pose]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setPose(btn.dataset.pose, btn.dataset.pose === "washroom");
+    });
+  });
+
+  document.querySelectorAll(".cam-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".cam-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      tgtCam = { ...CAM_PRESETS[btn.dataset.cam] };
+    });
+  });
+
+  noiseToggle.addEventListener("click", () => {
+    noiseOn = !noiseOn;
+    pushTimeline(noiseOn ? "Noise Obfuscation Active" : "Baseline Unprotected CSI");
+    syncUI();
+  });
+  bleedToggle.addEventListener("click", () => {
+    bleedOn = !bleedOn;
+    syncUI();
+  });
+  triggerFallBtn.addEventListener("click", () => {
+    currentPOV = "medical";
+    tgtCam = { ...CAM_PRESETS.washroom };
+    document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("active", b.dataset.cam === "washroom"));
+    setPose("washroom", true);
+  });
+  apneaBtn.addEventListener("click", () => {
+    currentPose = "bedroom";
+    apneaOn = !apneaOn;
+    apneaBtn.classList.toggle("active", apneaOn);
+    tgtCam = { ...CAM_PRESETS.bedroom };
+    document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("active", b.dataset.cam === "bedroom"));
+    if (apneaOn) {
+      showToast("SLEEP APNEA ALERT — Bedroom | Brief Breathing Pause Detected");
+      pushTimeline("Bedroom: Irregular Breathing");
+    } else {
+      pushTimeline("Bedroom: Normal Breathing");
+    }
+    syncUI();
+  });
+  panelHeader.addEventListener("click", () => {
+    rightPanel.classList.toggle("collapsed");
+    collapseIcon.textContent = rightPanel.classList.contains("collapsed") ? "+" : "−";
+  });
+
+  pushTimeline("Home Empty Pattern Logged");
+  pushTimeline("Room Occupied: Living Room");
   syncUI();
 
-  poseSelect.addEventListener("change", (e) => {
-    currentPose = e.target.value;
-    syncUI();
-  });
-  noiseBtn.addEventListener("click", () => {
-    noiseEnabled = !noiseEnabled;
-    syncUI();
-  });
+  // ==================== LIVE MEDICAL WAVEFORM CANVAS ====================
+  const vCanvas = document.getElementById("vitals-canvas");
+  const vCtx = vCanvas.getContext("2d");
+  const ecgHist = new Array(124).fill(0);
+  const respHist = new Array(124).fill(0);
 
-  function applyPose(t) {
-    if (currentPose === "empty") return;
+  function ecgShape(phase) {
+    // Crisp synthetic ECG P-QRS-T waveform
+    if (phase > 0.12 && phase < 0.20) return 0.18 * Math.sin(((phase - 0.12) / 0.08) * Math.PI);
+    if (phase > 0.28 && phase < 0.31) return -0.25;
+    if (phase >= 0.31 && phase < 0.35) return 0.95;
+    if (phase >= 0.35 && phase < 0.39) return -0.35;
+    if (phase > 0.50 && phase < 0.64) return 0.28 * Math.sin(((phase - 0.50) / 0.14) * Math.PI);
+    return 0;
+  }
 
-    if (currentPose === "standing") {
-      const br = Math.sin(t * 2.0) * 0.02;
-      setJoint("head", 0, 2.28 + br, 0);
-      setJoint("neck", 0, 2.02 + br, 0);
-      setJoint("chest", 0, 1.72 + br, 0);
-      setJoint("hip", 0, 1.12, 0);
-      setJoint("lShoulder", 0, 1.88 + br, -0.28);
-      setJoint("rShoulder", 0, 1.88 + br, 0.28);
-      setJoint("lElbow", 0.06, 1.48, -0.35);
-      setJoint("rElbow", 0.06, 1.48, 0.35);
-      setJoint("lHand", 0.14, 1.12, -0.36);
-      setJoint("rHand", 0.14, 1.12, 0.36);
-      setJoint("lHip", 0, 1.05, -0.17);
-      setJoint("rHip", 0, 1.05, 0.17);
-      setJoint("lKnee", 0, 0.56, -0.17);
-      setJoint("rKnee", 0, 0.56, 0.17);
-      setJoint("lFoot", 0.05, 0.08, -0.17);
-      setJoint("rFoot", 0.05, 0.08, 0.17);
-      human.rotation.set(0, 0.35, 0);
-    } else if (currentPose === "walking") {
-      const s = Math.sin(t * 3.4);
-      const bob = Math.abs(Math.cos(t * 3.4)) * 0.07;
-      setJoint("head", 0, 2.26 + bob, 0);
-      setJoint("neck", 0, 2.00 + bob, 0);
-      setJoint("chest", 0, 1.70 + bob, 0);
-      setJoint("hip", 0, 1.10 + bob * 0.7, 0);
-      setJoint("lShoulder", 0, 1.86 + bob, -0.28);
-      setJoint("rShoulder", 0, 1.86 + bob, 0.28);
-      setJoint("lElbow", -s * 0.24, 1.46 + bob, -0.34);
-      setJoint("rElbow", s * 0.24, 1.46 + bob, 0.34);
-      setJoint("lHand", -s * 0.48 + 0.12, 1.16 + bob, -0.35);
-      setJoint("rHand", s * 0.48 + 0.12, 1.16 + bob, 0.35);
-      setJoint("lHip", 0, 1.03 + bob * 0.5, -0.17);
-      setJoint("rHip", 0, 1.03 + bob * 0.5, 0.17);
-      setJoint("lKnee", s * 0.28, 0.55 + Math.max(0, s) * 0.08, -0.17);
-      setJoint("rKnee", -s * 0.28, 0.55 + Math.max(0, -s) * 0.08, 0.17);
-      setJoint("lFoot", s * 0.52, 0.08 + Math.max(0, s) * 0.12, -0.17);
-      setJoint("rFoot", -s * 0.52, 0.08 + Math.max(0, -s) * 0.12, 0.17);
-      human.position.set(Math.sin(t * 0.65) * 0.55, 0, 0);
-      human.rotation.set(0, 0.35, 0);
-    } else if (currentPose === "falling") {
-      // Clear dramatic elderly fall detection pose on the floor
-      setJoint("head", 1.18, 0.32, 0.12);
-      setJoint("neck", 0.92, 0.30, 0.08);
-      setJoint("chest", 0.60, 0.28, 0.04);
-      setJoint("hip", 0.02, 0.24, 0.0);
-      setJoint("lShoulder", 0.72, 0.32, -0.24);
-      setJoint("rShoulder", 0.72, 0.30, 0.30);
-      setJoint("lElbow", 1.04, 0.22, -0.56);
-      setJoint("rElbow", 0.95, 0.16, 0.62);
-      setJoint("lHand", 1.38, 0.14, -0.68);
-      setJoint("rHand", 1.28, 0.12, 0.78);
-      setJoint("lHip", -0.05, 0.22, -0.16);
-      setJoint("rHip", -0.05, 0.22, 0.16);
-      setJoint("lKnee", -0.56, 0.38, -0.26);
-      setJoint("rKnee", -0.58, 0.18, 0.28);
-      setJoint("lFoot", -1.04, 0.12, -0.22);
-      setJoint("rFoot", -1.06, 0.12, 0.38);
-      const pulse = 1.0 + Math.sin(t * 4.5) * 0.09;
-      fallRing.scale.set(pulse, pulse, 1);
-      fallRing.material.opacity = 0.45 + Math.sin(t * 4.5) * 0.25;
-    } else if (currentPose === "sleeping") {
-      const breath = (Math.sin(t * 1.8) * 0.5 + 0.5) * 0.085;
-      setJoint("head", -0.92, 0.56, 0);
-      setJoint("neck", -0.68, 0.48, 0);
-      setJoint("chest", -0.36, 0.50 + breath, 0);
-      setJoint("hip", 0.18, 0.46, 0);
-      setJoint("lShoulder", -0.42, 0.48 + breath * 0.5, -0.26);
-      setJoint("rShoulder", -0.42, 0.48 + breath * 0.5, 0.26);
-      setJoint("lElbow", -0.05, 0.44, -0.34);
-      setJoint("rElbow", -0.05, 0.44, 0.34);
-      setJoint("lHand", 0.22, 0.46 + breath * 0.4, -0.18);
-      setJoint("rHand", 0.22, 0.46 + breath * 0.4, 0.18);
-      setJoint("lHip", 0.22, 0.44, -0.16);
-      setJoint("rHip", 0.22, 0.44, 0.16);
-      setJoint("lKnee", 0.68, 0.45, -0.17);
-      setJoint("rKnee", 0.68, 0.45, 0.17);
-      setJoint("lFoot", 1.12, 0.44, -0.17);
-      setJoint("rFoot", 1.12, 0.44, 0.17);
+  let simTime = 0;
+  function updateVitals(dt) {
+    const meta = POSE_META[currentPose];
+    const isFall = currentPose === "washroom";
+    const isApnea = apneaOn && currentPose === "bedroom";
+    const bpm = Math.round(meta.bpm + Math.sin(simTime * 0.9) * (isFall ? 6 : 2));
+    const rpm = isApnea ? 4 : Math.round(meta.rpm + Math.sin(simTime * 0.5) * 1);
+
+    bpmVal.innerHTML = `${bpm} <span style="font-size:10px;font-weight:500;">BPM</span>`;
+    rpmVal.innerHTML = `${isApnea ? "PAUSE" : rpm} <span style="font-size:10px;font-weight:500;">${isApnea ? "!" : "RPM"}</span>`;
+    bpmVal.classList.toggle("alert", isFall);
+    rpmVal.classList.toggle("alert", isApnea || isFall);
+
+    if (fallStartTime) {
+      const sec = Math.floor((Date.now() - fallStartTime) / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+      const ss = String(sec % 60).padStart(2, "0");
+      timerRow.textContent = `Alert Response Timer: ${mm}:${ss}`;
+    }
+
+    const beatPhase = (simTime * (bpm / 60)) % 1.0;
+    ecgHist.push(ecgShape(beatPhase));
+    ecgHist.shift();
+
+    // Pause breathing briefly during Sleep Apnea simulation
+    const apneaGap = isApnea && ((simTime % 6.0) > 2.0 && (simTime % 6.0) < 5.0);
+    const respSample = apneaGap ? 0.0 : Math.sin(simTime * (rpm / 60) * Math.PI * 2) * 0.72;
+    respHist.push(respSample);
+    respHist.shift();
+
+    if (currentPOV !== "medical") return;
+    const W = vCanvas.width, H = vCanvas.height;
+    vCtx.clearRect(0, 0, W, H);
+    vCtx.fillStyle = "#041013"; vCtx.fillRect(0, 0, W, H);
+
+    // Subtle grid
+    vCtx.strokeStyle = "rgba(20,184,166,0.12)"; vCtx.lineWidth = 1;
+    for (let x = 0; x < W; x += 24) { vCtx.beginPath(); vCtx.moveTo(x, 0); vCtx.lineTo(x, H); vCtx.stroke(); }
+    for (let y = 0; y < H; y += 23) { vCtx.beginPath(); vCtx.moveTo(0, y); vCtx.lineTo(W, y); vCtx.stroke(); }
+
+    // ECG trace (top half)
+    vCtx.strokeStyle = isFall ? "#f87171" : "#2dd4bf"; vCtx.lineWidth = 1.8;
+    vCtx.beginPath();
+    for (let i = 0; i < ecgHist.length; i++) {
+      const px = (i / (ecgHist.length - 1)) * W;
+      const py = 28 - ecgHist[i] * 20;
+      if (i === 0) vCtx.moveTo(px, py); else vCtx.lineTo(px, py);
+    }
+    vCtx.stroke();
+
+    // Breathing trace (bottom half)
+    vCtx.strokeStyle = isApnea ? "#fbbf24" : "#38bdf8"; vCtx.lineWidth = 1.7;
+    vCtx.beginPath();
+    for (let i = 0; i < respHist.length; i++) {
+      const px = (i / (respHist.length - 1)) * W;
+      const py = 69 - respHist[i] * 14;
+      if (i === 0) vCtx.moveTo(px, py); else vCtx.lineTo(px, py);
+    }
+    vCtx.stroke();
+
+    vCtx.fillStyle = "rgba(148,163,184,0.85)"; vCtx.font = "600 8.5px JetBrains Mono, monospace";
+    vCtx.fillText("ECG (BPM)", 5, 10);
+    vCtx.fillText(isApnea ? "RESP (APNEA PAUSE!)" : "RESP (RPM)", 5, 53);
+  }
+
+  // ==================== HUMAN POSE ANIMATION ====================
+  function animateHuman(t) {
+    const tgt = POSE_META[currentPose].target;
+    human.position.x += (tgt.x - human.position.x) * 0.06;
+    human.position.z += (tgt.z - human.position.z) * 0.06;
+
+    // Slight jitter in Hacker POV when Privacy Noise is ON
+    const jAmp = (currentPOV === "hacker" && noiseOn) ? 0.14 : 0.0;
+    const j = () => (Math.random() - 0.5) * jAmp;
+
+    if (currentPose === "living") {
+      const br = Math.sin(t * 2.1) * 0.025;
+      setJ("head", j(), 1.88 + br, j()); setJ("neck", j(), 1.65 + br, j());
+      setJ("chest", j(), 1.38 + br, j()); setJ("hip", j(), 0.92, j());
+      setJ("lSh", -0.22, 1.54 + br, j()); setJ("rSh", 0.22, 1.54 + br, j());
+      setJ("lEl", -0.28, 1.20, 0.06); setJ("rEl", 0.28, 1.20, 0.06);
+      setJ("lHa", -0.30, 0.90, 0.12); setJ("rHa", 0.30, 0.90, 0.12);
+      setJ("lHp", -0.14, 0.86, 0); setJ("rHp", 0.14, 0.86, 0);
+      setJ("lKn", -0.14, 0.46, 0); setJ("rKn", 0.14, 0.46, 0);
+      setJ("lFt", -0.14, 0.08, 0.05); setJ("rFt", 0.14, 0.08, 0.05);
+    } else if (currentPose === "bedroom") {
+      const breath = (apneaOn && ((t % 6.0) > 2.0 && (t % 6.0) < 5.0)) ? 0.0 : (Math.sin(t * 1.9) * 0.5 + 0.5) * 0.075;
+      setJ("head", -0.78 + j(), 0.72, -0.15); setJ("neck", -0.58, 0.66, -0.15);
+      setJ("chest", -0.30, 0.68 + breath, -0.15); setJ("hip", 0.18, 0.64, -0.15);
+      setJ("lSh", -0.35, 0.65 + breath * 0.5, -0.38); setJ("rSh", -0.35, 0.65 + breath * 0.5, 0.08);
+      setJ("lEl", -0.04, 0.62, -0.44); setJ("rEl", -0.04, 0.62, 0.14);
+      setJ("lHa", 0.22, 0.64 + breath * 0.4, -0.28); setJ("rHa", 0.22, 0.64 + breath * 0.4, -0.02);
+      setJ("lHp", 0.22, 0.62, -0.28); setJ("rHp", 0.22, 0.62, -0.02);
+      setJ("lKn", 0.62, 0.63, -0.28); setJ("rKn", 0.62, 0.63, -0.02);
+      setJ("lFt", 0.98, 0.62, -0.28); setJ("rFt", 0.98, 0.62, -0.02);
+    } else if (currentPose === "kitchen") {
+      const s = Math.sin(t * 3.6);
+      const bob = Math.abs(Math.cos(t * 3.6)) * 0.05;
+      human.position.x = tgt.x + Math.sin(t * 0.9) * 0.85;
+      setJ("head", j(), 1.86 + bob, j()); setJ("neck", 0, 1.63 + bob, 0);
+      setJ("chest", 0, 1.36 + bob, 0); setJ("hip", 0, 0.90 + bob * 0.6, 0);
+      setJ("lSh", -0.22, 1.52 + bob, 0); setJ("rSh", 0.22, 1.52 + bob, 0);
+      setJ("lEl", -0.28, 1.18 + bob, s * 0.22); setJ("rEl", 0.28, 1.30 + bob, 0.34);
+      setJ("lHa", -0.30, 0.92 + bob, s * 0.42); setJ("rHa", 0.26, 1.24 + bob, 0.64 + Math.sin(t * 4) * 0.08);
+      setJ("lHp", -0.14, 0.84 + bob * 0.4, 0); setJ("rHp", 0.14, 0.84 + bob * 0.4, 0);
+      setJ("lKn", -0.14, 0.46, -s * 0.24); setJ("rKn", 0.14, 0.46, s * 0.24);
+      setJ("lFt", -0.14, 0.08 + Math.max(0, -s) * 0.09, -s * 0.42);
+      setJ("rFt", 0.14, 0.08 + Math.max(0, s) * 0.09, s * 0.42);
+    } else if (currentPose === "washroom") {
+      // Horizontal fall pose on washroom floor
+      setJ("head", 0.86 + j(), 0.24, 0.10); setJ("neck", 0.64, 0.22, 0.06);
+      setJ("chest", 0.34, 0.20, 0.02); setJ("hip", -0.12, 0.18, 0.0);
+      setJ("lSh", 0.44, 0.22, -0.22); setJ("rSh", 0.44, 0.22, 0.26);
+      setJ("lEl", 0.68, 0.16, -0.48); setJ("rEl", 0.62, 0.14, 0.54);
+      setJ("lHa", 0.94, 0.12, -0.58); setJ("rHa", 0.88, 0.10, 0.68);
+      setJ("lHp", -0.16, 0.16, -0.14); setJ("rHp", -0.16, 0.16, 0.14);
+      setJ("lKn", -0.56, 0.28, -0.22); setJ("rKn", -0.58, 0.16, 0.22);
+      setJ("lFt", -0.94, 0.10, -0.20); setJ("rFt", -0.96, 0.10, 0.32);
+      const p = 1.0 + Math.sin(t * 5.0) * 0.10;
+      fallRing.scale.set(p, p, 1);
+      fallRing.material.opacity = 0.45 + Math.sin(t * 5.0) * 0.35;
     }
     updateLimbs();
   }
 
-  // Animation Loop
-  let t = 0;
-  function animate() {
+  // ==================== MAIN ANIMATION LOOP ====================
+  let lastNow = performance.now();
+  function animate(now) {
     requestAnimationFrame(animate);
-    t += 0.016;
+    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    simTime += dt;
 
-    // Expanding WiFi ripples from Tx
-    for (const w of txWaves) {
-      const p = (w.userData.phase + t * 0.28) % 1.0;
-      const sc = 0.35 + p * 8.2;
-      w.scale.set(sc, sc * 0.52, sc * 0.62);
-      w.material.color.setHex(noiseEnabled ? 0xfb923c : 0x38bdf8);
-      w.material.opacity = (1.0 - p) * (noiseEnabled ? 0.18 : 0.28);
+    // Smooth camera lerp
+    for (const k of ["theta", "phi", "radius", "tx", "ty", "tz"]) {
+      curCam[k] += (tgtCam[k] - curCam[k]) * 0.08;
+    }
+    applyCamera();
+
+    // Expanding WiFi wave rings from Tx (bleed further when Neighbor Bleed or Hacker POV active)
+    const maxR = (bleedOn || currentPOV === "hacker") ? 9.4 : 6.4;
+    for (const w of waveRings) {
+      const p = (w.userData.phase + simTime * 0.30) % 1.0;
+      const sc = 0.35 + p * maxR;
+      w.scale.set(sc, sc, 1);
+      w.material.color.setHex(noiseOn ? 0xf97316 : currentPOV === "hacker" ? 0xef4444 : currentPOV === "medical" ? 0x14b8a6 : 0x38bdf8);
+      w.material.opacity = (1.0 - p) * (noiseOn ? 0.28 : 0.40);
     }
 
-    // Scattered bounce rings off the human body
-    const showBounce = currentPose !== "empty" && !noiseEnabled;
-    for (const r of bounceRings) {
-      r.visible = showBounce;
-      if (!showBounce) continue;
-      const p = (r.userData.phase + t * 0.45) % 1.0;
-      const sc = 0.35 + p * 2.2;
-      r.scale.set(sc, sc, 1);
-      r.position.x = 0.15 + p * 3.8;
-      r.position.y = currentPose === "falling" || currentPose === "sleeping" ? 0.65 + p * 0.65 : 1.55;
-      r.material.opacity = (1.0 - p) * 0.52;
+    // Dynamic CSI Ripple Plane distorting around human body
+    const attr = csiGeom.attributes.position;
+    const hx = human.position.x, hz = human.position.z;
+    for (let i = 0; i < attr.count; i++) {
+      const x = attr.getX(i), z = attr.getZ(i);
+      const dTx = Math.hypot(x + 0.35, z - 0.35);
+      const dH = Math.hypot(x - hx, z - hz);
+      let y = Math.sin(dTx * 1.8 - simTime * 3.2) * 0.035;
+      y += Math.sin(dH * 3.4 - simTime * 5.0) * Math.exp(-dH * 0.55) * 0.14;
+      if (noiseOn) y += Math.sin(x * 7 + z * 9 + simTime * 14) * 0.09;
+      attr.setY(i, y);
     }
+    attr.needsUpdate = true;
 
-    // Privacy Noise jitter animation
-    if (noiseEnabled) {
-      const attr = noiseGeom.attributes.position;
-      for (let i = 0; i < NOISE_COUNT; i++) {
-        attr.array[i * 3] = noiseBase[i * 3] + Math.sin(t * 7 + i) * 0.22;
-        attr.array[i * 3 + 1] = noiseBase[i * 3 + 1] + Math.cos(t * 8 + i * 1.3) * 0.22;
-        attr.array[i * 3 + 2] = noiseBase[i * 3 + 2] + Math.sin(t * 6 + i * 0.7) * 0.22;
+    // Noise particle cloud jitter
+    if (noiseOn) {
+      const pa = nGeom.attributes.position;
+      for (let i = 0; i < NOISE_N; i++) {
+        pa.array[i * 3]     = nBase[i * 3]     + Math.sin(simTime * 7 + i) * 0.26;
+        pa.array[i * 3 + 1] = nBase[i * 3 + 1] + Math.cos(simTime * 8 + i * 1.3) * 0.22;
+        pa.array[i * 3 + 2] = nBase[i * 3 + 2] + Math.sin(simTime * 6 + i * 0.7) * 0.26;
       }
-      attr.needsUpdate = true;
-      noiseRings.forEach((nr, idx) => {
-        nr.rotation.x = t * (1.2 + idx * 0.35);
-        nr.rotation.y = t * (0.9 + idx * 0.25);
-        nr.position.y = 1.65 + Math.sin(t * 3 + idx) * 0.18;
-      });
+      pa.needsUpdate = true;
     }
 
-    applyPose(t);
+    animateHuman(simTime);
+    updateVitals(dt);
     renderer.render(scene, camera);
   }
-  animate();
+  requestAnimationFrame(animate);
 
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
