@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+paper/main.pdf
+paper/main.tex
+paper/
+scripts/paper_part1.py
+scripts/paper_part2.py
+scripts/build_ieee_pdf.py
